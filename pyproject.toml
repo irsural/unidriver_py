@@ -19,7 +19,8 @@ dynamic = ["dependencies"]
 
 [project.optional-dependencies]
 qt = [
-    "PyQt5"
+    "PyQt5",
+    "git+https://github.com/irsural/irspy.git@master#egg=irspy"
 ]
 
 [project.urls]
