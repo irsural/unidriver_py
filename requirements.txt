@@ -1,0 +1,6 @@
+pydantic
+PyQt5
+PyQt5-tools
+PyQt5-stubs
+dotenv
+git+https://github.com/irsural/irspy.git@develop#egg=irspy

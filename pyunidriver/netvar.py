@@ -2,7 +2,7 @@ from abc import ABCMeta, abstractmethod
 from enum import IntEnum, StrEnum
 from typing import Dict, Any, NamedTuple, Generic, TypeVar, List, Iterable, Iterator
 import struct
-from irspy.unidriver.unidriver import UnidriverDLLWrapper, UnidriverIO, UnidriverDeviceFabric
+from pyunidriver.unidriver import UnidriverDLLWrapper, UnidriverIO, UnidriverDeviceFabric
 from irspy.utils import Timer
 
 

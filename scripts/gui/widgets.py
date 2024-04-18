@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 from typing import Any, Callable, Dict
 
@@ -6,7 +5,7 @@ from PyQt5.QtCore import pyqtSignal, QEvent, QTimer, QTranslator
 from PyQt5.QtWidgets import QWidget, QLineEdit, QSpinBox, QComboBox, QHeaderView, QMessageBox, \
     QApplication
 
-from irspy.unidriver.gui_test.ui.py import builder_widget, group_widget, scheme_widget, \
+from gui.ui.py import builder_widget, group_widget, scheme_widget, \
     device_io_widget, main_widget
 from irspy.unidriver.netvar import NetVarRepo, NetVarCTypes
 from irspy.unidriver.unidriver import ParamScheme, ParamTypes, BuilderScheme, UnidriverScheme, \

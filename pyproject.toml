@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools", "setuptools-scm"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyunidriver"
+version = "1"
+authors = [
+  { name="irs ural"},
+]
+description = "Python library"
+readme = "README.md"
+requires-python = ">=3.7"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+qt = [
+    "PyQt5"
+]
+
+[project.urls]
+"Homepage" = "https://github.com/irsural/pyunidriver"
+"Bug Tracker" = "https://github.com/irsural/pyunidriver/issues"
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

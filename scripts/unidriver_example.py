@@ -3,12 +3,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 SRC_FOLDER = Path(__file__).resolve().parent.parent
-load_dotenv(SRC_FOLDER / 'irspy' / '.env')
+load_dotenv(SRC_FOLDER / 'pyunidriver' / '.env')
 sys.path.append(SRC_FOLDER.as_posix())
 
-from irspy.unidriver.netvar import NetVarFabric, NetVar, NetVarCTypes, NetVarIndex, NetVarRepo, \
+from pyunidriver.netvar import NetVarFabric, NetVar, NetVarCTypes, NetVarIndex, NetVarRepo, \
     BufferedNetVar, NetVarModes
-from irspy.unidriver.unidriver import UnidriverDLLWrapper, UnidriverDeviceBuilder, UnidriverScheme, \
+from pyunidriver.unidriver import UnidriverDLLWrapper, UnidriverDeviceBuilder, UnidriverScheme, \
     UnidriverIO, UnidriverDeviceFabric, ParamTypes
 
 
