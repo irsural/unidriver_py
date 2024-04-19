@@ -37,28 +37,39 @@ class NetVarType(Generic[T], NamedTuple):
 
 
 _types: Dict[NetVarCTypes, NetVarType[int | float | bool]] = {
-    NetVarCTypes.U8: NetVarType(name='u8', size=8, pytype_fabric=int, ctype=NetVarCTypes.U8,
-                                format='B'),
-    NetVarCTypes.U16: NetVarType(name='u16', size=16, pytype_fabric=int, ctype=NetVarCTypes.U16,
-                                 format='H'),
-    NetVarCTypes.U32: NetVarType(name='u32', size=32, pytype_fabric=int, ctype=NetVarCTypes.U32,
-                                 format='I'),
-    NetVarCTypes.U64: NetVarType(name='u64', size=64, pytype_fabric=int, ctype=NetVarCTypes.U64,
-                                 format='Q'),
-    NetVarCTypes.I8: NetVarType(name='i8', size=8, pytype_fabric=int, ctype=NetVarCTypes.I8,
-                                format='b'),
-    NetVarCTypes.I16: NetVarType(name='i16', size=16, pytype_fabric=int, ctype=NetVarCTypes.I8,
-                                 format='h'),
-    NetVarCTypes.I32: NetVarType(name='i32', size=32, pytype_fabric=int, ctype=NetVarCTypes.I16,
-                                 format='i'),
-    NetVarCTypes.I64: NetVarType(name='i64', size=64, pytype_fabric=int, ctype=NetVarCTypes.I32,
-                                 format='q'),
-    NetVarCTypes.F32: NetVarType(name='f32', size=32, pytype_fabric=float, ctype=NetVarCTypes.F32,
-                                 format='f'),
-    NetVarCTypes.F64: NetVarType(name='f64', size=64, pytype_fabric=float, ctype=NetVarCTypes.F64,
-                                 format='d'),
-    NetVarCTypes.BIT: NetVarType(name='bit', size=1, pytype_fabric=bool, ctype=NetVarCTypes.BIT,
-                                 format=''),
+    NetVarCTypes.U8: NetVarType(
+        name='u8', size=8, pytype_fabric=int, ctype=NetVarCTypes.U8, format='B'
+    ),
+    NetVarCTypes.U16: NetVarType(
+        name='u16', size=16, pytype_fabric=int, ctype=NetVarCTypes.U16, format='H'
+    ),
+    NetVarCTypes.U32: NetVarType(
+        name='u32', size=32, pytype_fabric=int, ctype=NetVarCTypes.U32, format='I'
+    ),
+    NetVarCTypes.U64: NetVarType(
+        name='u64', size=64, pytype_fabric=int, ctype=NetVarCTypes.U64, format='Q'
+    ),
+    NetVarCTypes.I8: NetVarType(
+        name='i8', size=8, pytype_fabric=int, ctype=NetVarCTypes.I8, format='b'
+    ),
+    NetVarCTypes.I16: NetVarType(
+        name='i16', size=16, pytype_fabric=int, ctype=NetVarCTypes.I8, format='h'
+    ),
+    NetVarCTypes.I32: NetVarType(
+        name='i32', size=32, pytype_fabric=int, ctype=NetVarCTypes.I16, format='i'
+    ),
+    NetVarCTypes.I64: NetVarType(
+        name='i64', size=64, pytype_fabric=int, ctype=NetVarCTypes.I32, format='q'
+    ),
+    NetVarCTypes.F32: NetVarType(
+        name='f32', size=32, pytype_fabric=float, ctype=NetVarCTypes.F32, format='f'
+    ),
+    NetVarCTypes.F64: NetVarType(
+        name='f64', size=64, pytype_fabric=float, ctype=NetVarCTypes.F64, format='d'
+    ),
+    NetVarCTypes.BIT: NetVarType(
+        name='bit', size=1, pytype_fabric=bool, ctype=NetVarCTypes.BIT, format=''
+    ),
 }
 
 
@@ -101,10 +112,20 @@ class NetVar(Generic[T], metaclass=ABCMeta):
 
 
 class SimpleNetVar(NetVar[T]):
-    def __init__(self, unidriver: UnidriverIO, name: str, device_handle: int, type_: NetVarType[T],
-                 index: NetVarIndex, mode: NetVarModes) -> None:
-        assert type_.ctype != NetVarCTypes.BIT or index.bit_index is not None and 0 <= index.bit_index < 8, \
-            f'Invalid bit index for bit network variable, {index}, {type_.ctype.name}'
+    def __init__(
+        self,
+        unidriver: UnidriverIO,
+        name: str,
+        device_handle: int,
+        type_: NetVarType[T],
+        index: NetVarIndex,
+        mode: NetVarModes,
+    ) -> None:
+        assert (
+            type_.ctype != NetVarCTypes.BIT
+            or index.bit_index is not None
+            and 0 <= index.bit_index < 8
+        ), f'Invalid bit index for bit network variable, {index}, {type_.ctype.name}'
         self.__unidriver = unidriver
         self.__name = name
         self.__type = type_
@@ -115,11 +136,13 @@ class SimpleNetVar(NetVar[T]):
     def get(self) -> T:
         if self.__type.ctype == NetVarCTypes.BIT:
             assert self.__index.bit_index is not None
-            val = self.__unidriver.read_bit(self.__device_handle, self.__index.byte_index,
-                                            self.__index.bit_index)
+            val = self.__unidriver.read_bit(
+                self.__device_handle, self.__index.byte_index, self.__index.bit_index
+            )
         else:
-            bytes_ = self.__unidriver.read_bytes(self.__device_handle, self.__index.byte_index,
-                                                 self.__type.size // 8)
+            bytes_ = self.__unidriver.read_bytes(
+                self.__device_handle, self.__index.byte_index, self.__type.size // 8
+            )
             val = struct.unpack(self.__type.format, bytes_)[0]
         return self.__type.pytype_fabric(val)  # type: ignore
 
@@ -129,8 +152,9 @@ class SimpleNetVar(NetVar[T]):
         if self.__type.ctype == NetVarCTypes.BIT:
             if not self.__index.bit_index:
                 return
-            self.__unidriver.write_bit(self.__device_handle, self.__index.byte_index,
-                                       self.__index.bit_index, bool(value))
+            self.__unidriver.write_bit(
+                self.__device_handle, self.__index.byte_index, self.__index.bit_index, bool(value)
+            )
         else:
             _bytes = struct.pack(self.__type.format, value)
             self.__unidriver.write_bytes(self.__device_handle, self.__index.byte_index, _bytes)
@@ -192,8 +216,13 @@ class NetVarFabric:
         self.__device_handle = device_handle
         self.__last_var: NetVar[Any] | None = None
 
-    def make(self, name: str, type_code_: NetVarCTypes, index: NetVarIndex | None | int = None,
-             mode: NetVarModes = NetVarModes.R) -> SimpleNetVar[Any]:
+    def make(
+        self,
+        name: str,
+        type_code_: NetVarCTypes,
+        index: NetVarIndex | None | int = None,
+        mode: NetVarModes = NetVarModes.R,
+    ) -> SimpleNetVar[Any]:
         type_ = _types[type_code_]
         if index is None:
             index = calc_next_netvar_index(type_, self.__last_var)
@@ -204,7 +233,9 @@ class NetVarFabric:
         return net_var
 
 
-def calc_next_netvar_index(type_: NetVarType[Any], last_var: NetVar[Any] | None = None) -> NetVarIndex:
+def calc_next_netvar_index(
+    type_: NetVarType[Any], last_var: NetVar[Any] | None = None
+) -> NetVarIndex:
     if last_var is None:
         return NetVarIndex(byte_index=0, bit_index=0 if type_.ctype == NetVarCTypes.BIT else None)
 
@@ -253,7 +284,7 @@ class NetVarRepo:
         assert 0 <= index < len(self.__netvars)
         last_var = None
         if index > 0:
-            last_var = self.__netvars[index-1]
+            last_var = self.__netvars[index - 1]
         type_ = _types[type_code_]
         netvar = self.__fabric.make('', type_code_, index=calc_next_netvar_index(type_, last_var))
 
@@ -261,7 +292,7 @@ class NetVarRepo:
         # for var in self.__netvars[index+1:]:
         for i in range(index, len(self.__netvars) - 1):
             prev = self.__netvars[i]
-            curr = self.__netvars[i+1]
+            curr = self.__netvars[i + 1]
             curr.set_index(calc_next_netvar_index(curr.type(), prev))
 
     def clear(self) -> None:

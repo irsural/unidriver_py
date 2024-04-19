@@ -10,7 +10,12 @@ sys.path.append(SRC_FOLDER.as_posix())
 import traceback
 from PyQt5.QtWidgets import QApplication
 from irspy.qt.ui_to_py import convert_ui, create_translate, convert_resources, compile_ts
-from pyunidriver.unidriver import UnidriverDLLWrapper, UnidriverDeviceBuilder, UnidriverScheme, UnidriverIO
+from pyunidriver.unidriver import (
+    UnidriverDLLWrapper,
+    UnidriverDeviceBuilder,
+    UnidriverScheme,
+    UnidriverIO,
+)
 from distutils.sysconfig import get_python_lib
 
 convert_resources(f'{get_python_lib()}/irspy/qt/resources', f'{GUI_FOLDER}/ui/resources')
@@ -21,8 +26,8 @@ from gui.widgets import MainWidget
 
 
 def excepthook(exc_type, exc_value, exc_tb) -> None:  # type: ignore
-    tb = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
-    print(f"!!! UNHANDLED EXCEPTION !!!\n {tb}")
+    tb = ''.join(traceback.format_exception(exc_type, exc_value, exc_tb))
+    print(f'!!! UNHANDLED EXCEPTION !!!\n {tb}')
     QApplication.quit()
 
 
@@ -34,7 +39,7 @@ def main() -> int:
     scheme = UnidriverScheme(unidriver_dll)
 
     qapp = QApplication(sys.argv)
-    qapp.setStyle("Fusion")
+    qapp.setStyle('Fusion')
     widget = MainWidget(dev_builder, dev_io, scheme)
     widget.show()
     return qapp.exec()

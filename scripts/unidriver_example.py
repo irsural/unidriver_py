@@ -6,10 +6,23 @@ SRC_FOLDER = Path(__file__).resolve().parent.parent
 load_dotenv(SRC_FOLDER / 'pyunidriver' / '.env')
 sys.path.append(SRC_FOLDER.as_posix())
 
-from pyunidriver.netvar import NetVarFabric, NetVar, NetVarCTypes, NetVarIndex, NetVarRepo, \
-    BufferedNetVar, NetVarModes
-from pyunidriver.unidriver import UnidriverDLLWrapper, UnidriverDeviceBuilder, UnidriverScheme, \
-    UnidriverIO, UnidriverDeviceFabric, ParamTypes
+from pyunidriver.netvar import (
+    NetVarFabric,
+    NetVar,
+    NetVarCTypes,
+    NetVarIndex,
+    NetVarRepo,
+    BufferedNetVar,
+    NetVarModes,
+)
+from pyunidriver.unidriver import (
+    UnidriverDLLWrapper,
+    UnidriverDeviceBuilder,
+    UnidriverScheme,
+    UnidriverIO,
+    UnidriverDeviceFabric,
+    ParamTypes,
+)
 
 
 def builder_main() -> None:
@@ -35,12 +48,20 @@ def netvar_main() -> None:
     unidriver_dll = UnidriverDLLWrapper()
     unidriver_io = UnidriverIO(unidriver_dll)
     dev_fabric = UnidriverDeviceFabric(unidriver_dll)
-    dev = dev_fabric.create_modbus_udp_client('192.168.0.99', '5006', discr_inputs_size_byte=0,
-                                              coils_size_byte=0, hold_regs_reg=20, input_regs_reg=0)
+    dev = dev_fabric.create_modbus_udp_client(
+        '192.168.0.99',
+        '5006',
+        discr_inputs_size_byte=0,
+        coils_size_byte=0,
+        hold_regs_reg=20,
+        input_regs_reg=0,
+    )
     # dev = dev_fabric.create_mxnet_udp_client('192.168.0.99', '5006', 100, 10_000)
     var_fabric = NetVarFabric(unidriver_io, dev)
 
-    var: NetVar[int] = BufferedNetVar(var_fabric.make('', NetVarCTypes.U32, index=NetVarIndex(4), mode=NetVarModes.RW), 2)
+    var: NetVar[int] = BufferedNetVar(
+        var_fabric.make('', NetVarCTypes.U32, index=NetVarIndex(4), mode=NetVarModes.RW), 2
+    )
     var.set(5)
     while True:
         unidriver_io.tick()

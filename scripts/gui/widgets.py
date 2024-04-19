@@ -2,21 +2,35 @@ from pathlib import Path
 from typing import Any, Callable, Dict
 
 from PyQt5.QtCore import pyqtSignal, QEvent, QTimer, QTranslator
-from PyQt5.QtWidgets import QWidget, QLineEdit, QSpinBox, QComboBox, QHeaderView, QMessageBox, \
-    QApplication
+from PyQt5.QtWidgets import (
+    QWidget,
+    QLineEdit,
+    QSpinBox,
+    QComboBox,
+    QHeaderView,
+    QMessageBox,
+    QApplication,
+)
 
-from gui.ui.py import builder_widget, group_widget, scheme_widget, \
-    device_io_widget, main_widget
+from gui.ui.py import builder_widget, group_widget, scheme_widget, device_io_widget, main_widget
 from irspy.unidriver.netvar import NetVarRepo, NetVarCTypes
-from irspy.unidriver.unidriver import ParamScheme, ParamTypes, BuilderScheme, UnidriverScheme, \
-    UnidriverDeviceBuilder, GroupScheme, UnidriverIO
+from irspy.unidriver.unidriver import (
+    ParamScheme,
+    ParamTypes,
+    BuilderScheme,
+    UnidriverScheme,
+    UnidriverDeviceBuilder,
+    GroupScheme,
+    UnidriverIO,
+)
 
 
 CURRENT_FOLDER = Path(__file__).resolve().parent
 
 
-def make_param_widget(param: ParamScheme[Any], slot: Callable[[Any], None],
-                      parent: QWidget | None = None) -> QWidget:
+def make_param_widget(
+    param: ParamScheme[Any], slot: Callable[[Any], None], parent: QWidget | None = None
+) -> QWidget:
     match param.type:
         case ParamTypes.STRING:
             widget = TextParamWidget(param, parent)
@@ -70,17 +84,20 @@ class EnumParamWidget(QComboBox):
             self.__index_to_value[i] = value
             self.addItem(name)
         self.currentIndexChanged.connect(
-            lambda: self.param_changed.emit(self.__index_to_value[self.currentIndex()]))
+            lambda: self.param_changed.emit(self.__index_to_value[self.currentIndex()])
+        )
 
 
 class BuilderWidget(QWidget):
     applied = pyqtSignal(int)
 
-    def __init__(self,
-                 builder_scheme: BuilderScheme,
-                 unidriver_scheme: UnidriverScheme,
-                 device_builder: UnidriverDeviceBuilder,
-                 parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        builder_scheme: BuilderScheme,
+        unidriver_scheme: UnidriverScheme,
+        device_builder: UnidriverDeviceBuilder,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.ui = builder_widget.Ui_BuilderWidget()
         self.ui.setupUi(self)  # type: ignore
@@ -97,6 +114,7 @@ class BuilderWidget(QWidget):
             def make_slot(param_id: int) -> Callable[[Any], None]:
                 def slot(value: Any) -> None:
                     self.__param_changed(param_id, value)
+
                 return slot
 
             widget = make_param_widget(param, make_slot(param_id), self)
@@ -141,11 +159,13 @@ class BuilderWidget(QWidget):
 class GroupWidget(QWidget):
     builder_applied = pyqtSignal(int, int)
 
-    def __init__(self,
-                 group_scheme: GroupScheme,
-                 unidriver_scheme: UnidriverScheme,
-                 device_builder: UnidriverDeviceBuilder,
-                 parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        group_scheme: GroupScheme,
+        unidriver_scheme: UnidriverScheme,
+        device_builder: UnidriverDeviceBuilder,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.ui = group_widget.Ui_group_widget()
         self.ui.setupUi(self)  # type: ignore
@@ -159,6 +179,7 @@ class GroupWidget(QWidget):
             def make_slot(builder_id: int) -> Callable[[int], None]:
                 def slot(device_handle: int) -> None:
                     self.__builder_applied(builder_id, device_handle)
+
                 return slot
 
             widget.applied.connect(make_slot(builder.id))
@@ -166,7 +187,8 @@ class GroupWidget(QWidget):
         self.ui.stacked_widget.setCurrentIndex(0)
         self.ui.builders_combo.setCurrentIndex(0)
         self.ui.builders_combo.currentIndexChanged.connect(
-            lambda index: self.ui.stacked_widget.setCurrentIndex(index))
+            lambda index: self.ui.stacked_widget.setCurrentIndex(index)
+        )
 
     def __builder_applied(self, builder_id: int, device_handle: int) -> None:
         self.builder_applied.emit(builder_id, device_handle)
@@ -185,10 +207,12 @@ class GroupWidget(QWidget):
 class SchemeWidget(QWidget):
     device_created = pyqtSignal(int)
 
-    def __init__(self,
-                 unidriver_scheme: UnidriverScheme,
-                 device_builder: UnidriverDeviceBuilder,
-                 parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        unidriver_scheme: UnidriverScheme,
+        device_builder: UnidriverDeviceBuilder,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.ui = scheme_widget.Ui_scheme_widget()
         self.ui.setupUi(self)  # type: ignore
@@ -202,7 +226,8 @@ class SchemeWidget(QWidget):
         self.ui.stacked_widget.setCurrentIndex(0)
         self.ui.groups_combo.setCurrentIndex(0)
         self.ui.groups_combo.currentIndexChanged.connect(
-            lambda index: self.ui.stacked_widget.setCurrentIndex(index))
+            lambda index: self.ui.stacked_widget.setCurrentIndex(index)
+        )
 
     def __builder_applied(self, builder_id: int, device_handle: int) -> None:
         print(f'Builder {builder_id} applied, device handle = {device_handle}')
@@ -337,16 +362,20 @@ class DeviceIOWidget(QWidget):
             return
         self.__dev_io.tick()
         for i, netvar in enumerate(self.__var_repo):
-            if i == self.ui.table.currentRow() and self.ui.table.currentColumn() == self.VALUE_COL_INDEX:
+            if (
+                i == self.ui.table.currentRow()
+                and self.ui.table.currentColumn() == self.VALUE_COL_INDEX
+            ):
                 continue
             val = netvar.get()
             edit: QLineEdit = self.ui.table.cellWidget(i, self.VALUE_COL_INDEX)
             if edit:
                 edit.setText(str(val))
-        connected_text = '<div><font color=\"green\">' + self.tr('ПОДКЛЮЧЕН') + '</font></div>'
-        disconnected_text = '<div><font color=\"red\">' + self.tr('НЕ ПОДКЛЮЧЕН') + '</font></div>'
-        self.ui.connection_lbl.setText(connected_text if self.__dev_io.is_connected(self.__dev_handle)
-                                       else disconnected_text)
+        connected_text = '<div><font color="green">' + self.tr('ПОДКЛЮЧЕН') + '</font></div>'
+        disconnected_text = '<div><font color="red">' + self.tr('НЕ ПОДКЛЮЧЕН') + '</font></div>'
+        self.ui.connection_lbl.setText(
+            connected_text if self.__dev_io.is_connected(self.__dev_handle) else disconnected_text
+        )
 
     def changeEvent(self, event: QEvent) -> None:
         if event.type() == QEvent.LanguageChange:
@@ -355,10 +384,9 @@ class DeviceIOWidget(QWidget):
 
 
 class MainWidget(QWidget):
-    def __init__(self,
-                 dev_builder: UnidriverDeviceBuilder,
-                 dev_io: UnidriverIO,
-                 scheme: UnidriverScheme) -> None:
+    def __init__(
+        self, dev_builder: UnidriverDeviceBuilder, dev_io: UnidriverIO, scheme: UnidriverScheme
+    ) -> None:
         super().__init__()
         self.ui = main_widget.Ui_MainWidget()
         self.ui.setupUi(self)  # type: ignore
@@ -371,8 +399,7 @@ class MainWidget(QWidget):
         self.__scheme_widget.device_created.connect(self.__device_created)
         tr_dir = f'{CURRENT_FOLDER}/ui/translations/'
         self.__qtranslator = QTranslator(self)
-        self.__langs = {'ru': '',
-                        'en': f'{tr_dir}en.qm'}
+        self.__langs = {'ru': '', 'en': f'{tr_dir}en.qm'}
         for i, (lang, tran) in enumerate(self.__langs.items()):
             self.ui.langs_combo.addItem(lang)
             self.ui.langs_combo.setItemData(i, tran)
