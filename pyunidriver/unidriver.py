@@ -147,10 +147,11 @@ class UnidriverDLLWrapper:
         dll.create_udp_server_flow.argtypes = [ctypes.c_char_p]
         dll.create_tcp_server_flow.restype = res_t
         dll.create_tcp_server_flow.argtypes = [ctypes.c_char_p]
-        # Only windows
-        dll.create_ni_usb_gpib_flow.restype = res_t
-        dll.create_ni_usb_gpib_flow.argtypes = [ctypes.c_size_t, ctypes.c_size_t, ctypes.c_double,
-                                                ctypes.c_double, ctypes.c_char_p]
+
+        if system() == 'Windows':
+            dll.create_ni_usb_gpib_flow.restype = res_t
+            dll.create_ni_usb_gpib_flow.argtypes = [ctypes.c_size_t, ctypes.c_size_t, ctypes.c_double,
+                                                    ctypes.c_double, ctypes.c_char_p]
 
         dll.create_prologix_flow.restype = res_t
         dll.create_prologix_flow.argtypes = [handle_t, ctypes.c_size_t, enum_t, enum_t,
