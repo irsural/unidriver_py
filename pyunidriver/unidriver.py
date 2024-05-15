@@ -1,10 +1,11 @@
 import ctypes
-import pathlib
+from pathlib import Path
 from copy import deepcopy
 from enum import IntEnum, StrEnum
 from itertools import chain
 from typing import List, Any, Dict, Iterable, TypeVar, Generic, Optional
 from pydantic import TypeAdapter, BaseModel
+from platform import system
 
 
 class ParamTypes(StrEnum):
@@ -46,8 +47,18 @@ class ErrorScheme(BaseModel):
 class UnidriverDLLWrapper:
     def __init__(self, unidriver_dll_path: str | None = None) -> None:
         if unidriver_dll_path is None:
-            unidriver_dll_path = f'{pathlib.Path(__file__).parent.resolve()}/libunidriver.dll'
+            unidriver_dll_path = Path(__file__).parent.resolve() / self.dll_name()
         self.__dll = self.__setup_dll(unidriver_dll_path)
+
+    @staticmethod
+    def dll_name() -> str:
+        match system():
+            case 'Linux':
+                return 'libunidriver.so'
+            case 'Windows':
+                return 'libunidriver.dll'
+            case _:
+                raise ValueError
 
     @property
     def dll(self) -> ctypes.CDLL:
