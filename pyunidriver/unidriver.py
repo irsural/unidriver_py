@@ -47,7 +47,7 @@ class ErrorScheme(BaseModel):
 class UnidriverDLLWrapper:
     def __init__(self, unidriver_dll_path: str | None = None) -> None:
         if unidriver_dll_path is None:
-            unidriver_dll_path = Path(__file__).parent.resolve() / self.dll_name()
+            unidriver_dll_path = self.dll_path().as_posix()
         self.__dll = self.__setup_dll(unidriver_dll_path)
 
     @staticmethod
@@ -59,6 +59,10 @@ class UnidriverDLLWrapper:
                 return 'libunidriver.dll'
             case _:
                 raise ValueError
+
+    @classmethod
+    def dll_path(cls) -> Path:
+        return Path(__file__).parent.resolve() / cls.dll_name()
 
     @property
     def dll(self) -> ctypes.CDLL:
