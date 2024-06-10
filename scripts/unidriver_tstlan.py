@@ -4,13 +4,13 @@ import sys
 
 SRC_FOLDER = Path(__file__).resolve().parent.parent
 GUI_FOLDER = SRC_FOLDER / 'scripts' / 'gui'
-load_dotenv(SRC_FOLDER / 'pyunidriver' / '.env')
+load_dotenv(SRC_FOLDER / 'unidriver_py' / '.env')
 sys.path.append(SRC_FOLDER.as_posix())
 
 import traceback
 from PyQt5.QtWidgets import QApplication
 from irspy.qt.ui_to_py import convert_ui, create_translate, convert_resources, compile_ts
-from pyunidriver.unidriver import (
+from unidriver_py.unidriver import (
     UnidriverDLLWrapper,
     UnidriverDeviceBuilder,
     UnidriverScheme,
@@ -19,7 +19,7 @@ from pyunidriver.unidriver import (
 from distutils.sysconfig import get_python_lib
 
 convert_resources(f'{get_python_lib()}/irspy/qt/resources', f'{GUI_FOLDER}/ui/resources')
-convert_ui(f'{GUI_FOLDER}/ui/', f'{GUI_FOLDER}/ui/py', resources_path='gui.ui.resources')
+convert_ui(f'{GUI_FOLDER}/ui/', f'{GUI_FOLDER}/ui/py', resources_path='scripts.gui.ui.resources')
 create_translate(f'{GUI_FOLDER}/', f'{GUI_FOLDER}/ui/translations/en.ts', True)
 compile_ts(f'{GUI_FOLDER}/ui/translations', f'{GUI_FOLDER}/ui/translations')
 from gui.widgets import MainWidget

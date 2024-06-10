@@ -3,10 +3,10 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 SRC_FOLDER = Path(__file__).resolve().parent.parent
-load_dotenv(SRC_FOLDER / 'pyunidriver' / '.env')
+load_dotenv(SRC_FOLDER / 'unidriver_py' / '.env')
 sys.path.append(SRC_FOLDER.as_posix())
 
-from pyunidriver.netvar import (
+from unidriver_py.netvar import (
     NetVarFabric,
     NetVar,
     NetVarCTypes,
@@ -15,7 +15,7 @@ from pyunidriver.netvar import (
     BufferedNetVar,
     NetVarModes,
 )
-from pyunidriver.unidriver import (
+from unidriver_py.unidriver import (
     UnidriverDLLWrapper,
     UnidriverDeviceBuilder,
     UnidriverScheme,
