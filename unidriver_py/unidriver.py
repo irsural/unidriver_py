@@ -138,23 +138,23 @@ class UnidriverDLLWrapper:
         dll.release.restype = res_t
         dll.release.argtypes = [handle_t]
 
-        dll.create_udp_client_flow.restype = res_t
-        dll.create_udp_client_flow.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+        dll.create_udp_client_hardflow.restype = res_t
+        dll.create_udp_client_hardflow.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
 
-        dll.create_tcp_client_flow.restype = res_t
-        dll.create_tcp_client_flow.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
-        dll.create_udp_server_flow.restype = res_t
-        dll.create_udp_server_flow.argtypes = [ctypes.c_char_p]
-        dll.create_tcp_server_flow.restype = res_t
-        dll.create_tcp_server_flow.argtypes = [ctypes.c_char_p]
+        dll.create_tcp_client_hardflow.restype = res_t
+        dll.create_tcp_client_hardflow.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+        dll.create_udp_server_hardflow.restype = res_t
+        dll.create_udp_server_hardflow.argtypes = [ctypes.c_char_p]
+        dll.create_tcp_server_hardflow.restype = res_t
+        dll.create_tcp_server_hardflow.argtypes = [ctypes.c_char_p]
 
         if system() == 'Windows':
-            dll.create_ni_usb_gpib_flow.restype = res_t
-            dll.create_ni_usb_gpib_flow.argtypes = [ctypes.c_size_t, ctypes.c_size_t, ctypes.c_double,
+            dll.create_ni_usb_gpib_hardflow.restype = res_t
+            dll.create_ni_usb_gpib_hardflow.argtypes = [ctypes.c_size_t, ctypes.c_size_t, ctypes.c_double,
                                                     ctypes.c_double, ctypes.c_char_p]
 
-        dll.create_prologix_flow.restype = res_t
-        dll.create_prologix_flow.argtypes = [handle_t, ctypes.c_size_t, enum_t, enum_t,
+        dll.create_prologix_hardflow.restype = res_t
+        dll.create_prologix_hardflow.argtypes = [handle_t, ctypes.c_size_t, enum_t, enum_t,
                                              ctypes.c_size_t]
 
         dll.create_multimeter_mxdata.restype = res_t
@@ -264,7 +264,7 @@ class UnidriverDeviceFabric:
         ip_buf = ctypes.create_string_buffer(ip.encode('utf-8'))
         port_buf = ctypes.create_string_buffer(port.encode('utf-8'))
         flow_handle = UnidriverError.raise_if_error(
-            self.__dll.create_udp_client_flow(ip_buf, port_buf))
+            self.__dll.create_udp_client_hardflow(ip_buf, port_buf))
         device_handle = UnidriverError.raise_if_error(
             self.__dll.create_modbus_client(flow_handle, refresh_mode,
                                             discr_inputs_size_byte,
@@ -277,7 +277,7 @@ class UnidriverDeviceFabric:
         ip_buf = ctypes.create_string_buffer(ip.encode('utf-8'))
         port_buf = ctypes.create_string_buffer(port.encode('utf-8'))
         flow_handle = UnidriverError.raise_if_error(
-            self.__dll.create_udp_client_flow(ip_buf, port_buf))
+            self.__dll.create_udp_client_hardflow(ip_buf, port_buf))
         device_handle = UnidriverError.raise_if_error(
             self.__dll.create_mxnet_client(flow_handle, update_time, disconnect_time))
         return device_handle
