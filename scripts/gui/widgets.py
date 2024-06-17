@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any, Callable, Dict
+from typing import Any, Callable, Dict, Tuple
 
 from PyQt5.QtCore import pyqtSignal, QEvent, QTimer, QTranslator
 from PyQt5.QtWidgets import (
@@ -29,7 +29,10 @@ CURRENT_FOLDER = Path(__file__).resolve().parent
 
 
 def make_param_widget(
-    param: ParamScheme[Any], slot: Callable[[Any], None], parent: QWidget | None = None
+    param: ParamScheme[Any],
+    slot: Callable[[Any], None],
+    scheme: UnidriverScheme,
+    parent: QWidget | None = None
 ) -> QWidget:
     match param.type:
         case ParamTypes.STRING:
@@ -39,7 +42,7 @@ def make_param_widget(
         case ParamTypes.DOUBLE:
             raise NotImplemented
         case ParamTypes.ENUM:
-            widget = EnumParamWidget(param, parent)
+            widget = EnumParamWidget(param, scheme, parent)
         case ParamTypes.COUNTER:
             widget = IntParamWidget(param, parent)
         case _:
@@ -74,18 +77,28 @@ class IntParamWidget(QSpinBox):
 class EnumParamWidget(QComboBox):
     param_changed = pyqtSignal(int)
 
-    def __init__(self, param: ParamScheme[Any], parent: QWidget | None = None) -> None:
+    def __init__(self, param: ParamScheme[Any], scheme: UnidriverScheme, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.__param = param
+        self.__scheme = scheme
         assert self.__param.type == ParamTypes.ENUM, 'Not enum'
         assert self.__param.enum_fields is not None, 'Enum has no fields'
-        self.__index_to_value: Dict[int, int] = {}
-        for i, (name, value) in enumerate(self.__param.enum_fields.items()):
-            self.__index_to_value[i] = value
-            self.addItem(name)
+        self.__index_to_value: Dict[int, Tuple[int, int]] = {}
+        for i, (name_id, value) in enumerate(self.__param.enum_fields.items()):
+            self.__index_to_value[i] = name_id, value
+            self.addItem(self.__scheme.string(int(name_id)))
         self.currentIndexChanged.connect(
-            lambda: self.param_changed.emit(self.__index_to_value[self.currentIndex()])
+            lambda: self.param_changed.emit(self.__index_to_value[self.currentIndex()][1])
         )
+
+    def retranslate_ui(self) -> None:
+        for i in range(self.count()):
+            self.setItemText(i, self.__scheme.string(int(self.__index_to_value[i][0])))
+
+    def changeEvent(self, event) -> None:
+        if event.type() == QEvent.LanguageChange:
+            self.retranslate_ui()
+        super().changeEvent(event)
 
 
 class BuilderWidget(QWidget):
@@ -117,7 +130,7 @@ class BuilderWidget(QWidget):
 
                 return slot
 
-            widget = make_param_widget(param, make_slot(param_id), self)
+            widget = make_param_widget(param, make_slot(param_id), self.__unidriver_scheme, self)
             self.ui.form_layout.addRow(self.__unidriver_scheme.string(param.name), widget)
         self.ui.apply_btn.setEnabled(len(self.__blank_params) == 0)
         self.ui.apply_btn.clicked.connect(self.__apply)
