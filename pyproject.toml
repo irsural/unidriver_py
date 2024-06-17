@@ -25,8 +25,8 @@ qt = [
 ]
 
 [project.urls]
-"Homepage" = "https://github.com/irsural/unidriver_py"
-"Bug Tracker" = "https://github.com/irsural/unidriver_py/issues"
+"Homepage" = "https://okr.irsural.ru/git/okr/unidriver_py"
+"Bug Tracker" = "https://okr.irsural.ru/git/okr/unidriver_py/issues"
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
