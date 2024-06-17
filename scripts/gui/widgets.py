@@ -13,7 +13,7 @@ from PyQt5.QtWidgets import (
 )
 
 from scripts.gui.ui.py import builder_widget, group_widget, scheme_widget, device_io_widget, main_widget
-from unidriver_py.netvar import NetVarRepo, NetVarCTypes
+from unidriver_py.netvar import NetVarRepo, NetVarCTypes, NetVarModes
 from unidriver_py.unidriver import (
     ParamScheme,
     ParamTypes,
@@ -351,7 +351,7 @@ class DeviceIOWidget(QWidget):
         edit = QLineEdit()
         edit.editingFinished.connect(make_edit_slot(index, edit))
         self.ui.table.setCellWidget(index, self.VALUE_COL_INDEX, edit)
-        self.__var_repo.push_back(type_)
+        self.__var_repo.push_back(type_, NetVarModes.RW)
 
     def __change_var_type(self, var_index: int, type_: NetVarCTypes) -> None:
         assert self.__var_repo is not None
