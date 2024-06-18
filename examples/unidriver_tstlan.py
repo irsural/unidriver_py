@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 import sys
 
 SRC_FOLDER = Path(__file__).resolve().parent.parent
-GUI_FOLDER = SRC_FOLDER / 'scripts' / 'gui'
+GUI_FOLDER = SRC_FOLDER / 'examples' / 'gui'
 load_dotenv(SRC_FOLDER / 'unidriver_py' / '.env')
 sys.path.append(SRC_FOLDER.as_posix())
 
@@ -19,7 +19,7 @@ from unidriver_py.unidriver import (
 from distutils.sysconfig import get_python_lib
 
 convert_resources(f'{get_python_lib()}/irspy/qt/resources', f'{GUI_FOLDER}/ui/resources')
-convert_ui(f'{GUI_FOLDER}/ui/', f'{GUI_FOLDER}/ui/py', resources_path='scripts.gui.ui.resources')
+convert_ui(f'{GUI_FOLDER}/ui/', f'{GUI_FOLDER}/ui/py', resources_path='examples.gui.ui.resources')
 create_translate(f'{GUI_FOLDER}/', f'{GUI_FOLDER}/ui/translations/en.ts', True)
 compile_ts(f'{GUI_FOLDER}/ui/translations', f'{GUI_FOLDER}/ui/translations')
 from gui.widgets import MainWidget

@@ -12,7 +12,7 @@ from PyQt5.QtWidgets import (
     QApplication,
 )
 
-from scripts.gui.ui.py import builder_widget, group_widget, scheme_widget, device_io_widget, main_widget
+from examples.gui.ui.py import builder_widget, group_widget, scheme_widget, device_io_widget, main_widget
 from unidriver_py.netvar import NetVarRepo, NetVarCTypes, NetVarModes
 from unidriver_py.unidriver import (
     ParamScheme,

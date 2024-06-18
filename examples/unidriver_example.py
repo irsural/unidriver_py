@@ -26,8 +26,7 @@ from unidriver_py.unidriver import (
 
 
 def builder_main() -> None:
-    dll_path = 'S:\\Data\\Users\\508\\Data\\Projects\\unidriver\\cmake-build-debug-cygwin\\unidriver\\cygunidriver.dll'
-    unidriver_dll = UnidriverDLLWrapper(dll_path)
+    unidriver_dll = UnidriverDLLWrapper()
     dev_builder = UnidriverDeviceBuilder(unidriver_dll)
     scheme = UnidriverScheme(unidriver_dll)
     param = scheme.param(6)
