@@ -221,7 +221,7 @@ class NetVarFabric:
         name: str,
         type_code_: NetVarCTypes,
         index: NetVarIndex | None | int = None,
-        mode: NetVarModes = NetVarModes.R,
+        mode: NetVarModes = NetVarModes.RW,
     ) -> SimpleNetVar[Any]:
         type_ = _types[type_code_]
         if index is None:
@@ -270,14 +270,14 @@ class NetVarRepo:
         self.__netvars: List[NetVar[Any]] = []
         self.__fabric = NetVarFabric(unidriver, device_handle)
 
-    def push_back(self, type_code_: NetVarCTypes) -> None:
+    def push_back(self, type_code_: NetVarCTypes, mode: NetVarModes) -> None:
         last_var = None
         try:
             last_var = self.__netvars[-1]
         except IndexError:
             pass
         type_ = _types[type_code_]
-        netvar = self.__fabric.make('', type_code_, index=calc_next_netvar_index(type_, last_var))
+        netvar = self.__fabric.make('', type_code_, index=calc_next_netvar_index(type_, last_var), mode=mode)
         self.__netvars.append(netvar)
 
     def replace(self, index: int, type_code_: NetVarCTypes) -> None:

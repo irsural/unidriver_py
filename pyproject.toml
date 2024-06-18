@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "unidriver_py"
-version = "1"
+version = "2"
 authors = [
   { name="irs ural"},
 ]
@@ -19,12 +19,14 @@ dynamic = ["dependencies"]
 
 [project.optional-dependencies]
 qt = [
-    "PyQt5"
+    "PyQt5",
+    "PyQt5-tools",
+    "PyQt5-stubs",
 ]
 
 [project.urls]
-"Homepage" = "https://github.com/irsural/unidriver_py"
-"Bug Tracker" = "https://github.com/irsural/unidriver_py/issues"
+"Homepage" = "https://okr.irsural.ru/git/okr/unidriver_py"
+"Bug Tracker" = "https://okr.irsural.ru/git/okr/unidriver_py/issues"
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
