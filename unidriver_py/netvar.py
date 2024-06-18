@@ -1,9 +1,11 @@
+import struct
 from abc import ABCMeta, abstractmethod
 from enum import IntEnum, StrEnum
-from typing import Dict, Any, NamedTuple, Generic, TypeVar, List, Iterable, Iterator
-import struct
-from unidriver_py.unidriver import UnidriverDLLWrapper, UnidriverIO, UnidriverDeviceFabric
+from typing import Any, Dict, Generic, Iterator, List, NamedTuple, TypeVar
+
 from irspy.utils import Timer
+
+from unidriver_py.unidriver import UnidriverIO
 
 
 class NetVarCTypes(StrEnum):
@@ -121,10 +123,8 @@ class SimpleNetVar(NetVar[T]):
         index: NetVarIndex,
         mode: NetVarModes,
     ) -> None:
-        assert (
-            type_.ctype != NetVarCTypes.BIT
-            or index.bit_index is not None
-            and 0 <= index.bit_index < 8
+        assert type_.ctype != NetVarCTypes.BIT or (
+            index.bit_index is not None and 0 <= index.bit_index < 8
         ), f'Invalid bit index for bit network variable, {index}, {type_.ctype.name}'
         self.__unidriver = unidriver
         self.__name = name
@@ -277,7 +277,9 @@ class NetVarRepo:
         except IndexError:
             pass
         type_ = _types[type_code_]
-        netvar = self.__fabric.make('', type_code_, index=calc_next_netvar_index(type_, last_var), mode=mode)
+        netvar = self.__fabric.make(
+            '', type_code_, index=calc_next_netvar_index(type_, last_var), mode=mode
+        )
         self.__netvars.append(netvar)
 
     def replace(self, index: int, type_code_: NetVarCTypes) -> None:

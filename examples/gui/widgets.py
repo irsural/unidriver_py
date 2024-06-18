@@ -1,29 +1,34 @@
 from pathlib import Path
 from typing import Any, Callable, Dict, Tuple
 
-from PyQt5.QtCore import pyqtSignal, QEvent, QTimer, QTranslator
+from PyQt5.QtCore import QEvent, QTimer, QTranslator, pyqtSignal
 from PyQt5.QtWidgets import (
-    QWidget,
-    QLineEdit,
-    QSpinBox,
+    QApplication,
     QComboBox,
     QHeaderView,
+    QLineEdit,
     QMessageBox,
-    QApplication,
+    QSpinBox,
+    QWidget,
 )
 
-from scripts.gui.ui.py import builder_widget, group_widget, scheme_widget, device_io_widget, main_widget
-from unidriver_py.netvar import NetVarRepo, NetVarCTypes, NetVarModes
+from examples.gui.ui.py import (
+    builder_widget,
+    device_io_widget,
+    group_widget,
+    main_widget,
+    scheme_widget,
+)
+from unidriver_py.netvar import NetVarCTypes, NetVarModes, NetVarRepo
 from unidriver_py.unidriver import (
+    BuilderScheme,
+    GroupScheme,
     ParamScheme,
     ParamTypes,
-    BuilderScheme,
-    UnidriverScheme,
     UnidriverDeviceBuilder,
-    GroupScheme,
     UnidriverIO,
+    UnidriverScheme,
 )
-
 
 CURRENT_FOLDER = Path(__file__).resolve().parent
 
@@ -32,7 +37,7 @@ def make_param_widget(
     param: ParamScheme[Any],
     slot: Callable[[Any], None],
     scheme: UnidriverScheme,
-    parent: QWidget | None = None
+    parent: QWidget | None = None,
 ) -> QWidget:
     match param.type:
         case ParamTypes.STRING:
@@ -40,7 +45,7 @@ def make_param_widget(
         case ParamTypes.INT32:
             widget = IntParamWidget(param, parent)
         case ParamTypes.DOUBLE:
-            raise NotImplemented
+            raise NotImplementedError
         case ParamTypes.ENUM:
             widget = EnumParamWidget(param, scheme, parent)
         case ParamTypes.COUNTER:
@@ -77,7 +82,9 @@ class IntParamWidget(QSpinBox):
 class EnumParamWidget(QComboBox):
     param_changed = pyqtSignal(int)
 
-    def __init__(self, param: ParamScheme[Any], scheme: UnidriverScheme, parent: QWidget | None = None) -> None:
+    def __init__(
+        self, param: ParamScheme[Any], scheme: UnidriverScheme, parent: QWidget | None = None
+    ) -> None:
         super().__init__(parent)
         self.__param = param
         self.__scheme = scheme
@@ -294,7 +301,7 @@ class DeviceIOWidget(QWidget):
         assert self.__var_repo is not None
         self.__var_repo.clear()
         try:
-            with open(f'{CURRENT_FOLDER}/vars.txt', 'r') as file:
+            with open(f'{CURRENT_FOLDER}/vars.txt') as file:
                 for i, line in enumerate(file.readlines()):
                     type_ = NetVarCTypes(line.replace('\n', ''))
                     self.ui.table.setRowCount(self.ui.table.rowCount() + 1)

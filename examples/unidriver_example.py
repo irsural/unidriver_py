@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 SRC_FOLDER = Path(__file__).resolve().parent.parent
@@ -7,27 +8,25 @@ load_dotenv(SRC_FOLDER / 'unidriver_py' / '.env')
 sys.path.append(SRC_FOLDER.as_posix())
 
 from unidriver_py.netvar import (
-    NetVarFabric,
+    BufferedNetVar,
     NetVar,
     NetVarCTypes,
+    NetVarFabric,
     NetVarIndex,
-    NetVarRepo,
-    BufferedNetVar,
     NetVarModes,
 )
 from unidriver_py.unidriver import (
-    UnidriverDLLWrapper,
-    UnidriverDeviceBuilder,
-    UnidriverScheme,
-    UnidriverIO,
-    UnidriverDeviceFabric,
     ParamTypes,
+    UnidriverDeviceBuilder,
+    UnidriverDeviceFabric,
+    UnidriverDLLWrapper,
+    UnidriverIO,
+    UnidriverScheme,
 )
 
 
 def builder_main() -> None:
-    dll_path = 'S:\\Data\\Users\\508\\Data\\Projects\\unidriver\\cmake-build-debug-cygwin\\unidriver\\cygunidriver.dll'
-    unidriver_dll = UnidriverDLLWrapper(dll_path)
+    unidriver_dll = UnidriverDLLWrapper()
     dev_builder = UnidriverDeviceBuilder(unidriver_dll)
     scheme = UnidriverScheme(unidriver_dll)
     param = scheme.param(6)
