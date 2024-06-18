@@ -68,7 +68,7 @@ logger-objects = ["src.log.logger"]
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]
 "examples/*" = ["T20"]
-"examples/*" = ["T20"]
+"scripts/*" = ["T20"]
 
 [tool.ruff.format]
 quote-style = "single"

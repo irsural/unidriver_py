@@ -1,6 +1,7 @@
-from pathlib import Path
-from dotenv import load_dotenv
 import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
 
 SRC_FOLDER = Path(__file__).resolve().parent.parent
 GUI_FOLDER = SRC_FOLDER / 'examples' / 'gui'
@@ -8,15 +9,17 @@ load_dotenv(SRC_FOLDER / 'unidriver_py' / '.env')
 sys.path.append(SRC_FOLDER.as_posix())
 
 import traceback
-from PyQt5.QtWidgets import QApplication
-from irspy.qt.ui_to_py import convert_ui, create_translate, convert_resources, compile_ts
-from unidriver_py.unidriver import (
-    UnidriverDLLWrapper,
-    UnidriverDeviceBuilder,
-    UnidriverScheme,
-    UnidriverIO,
-)
 from distutils.sysconfig import get_python_lib
+
+from irspy.qt.ui_to_py import compile_ts, convert_resources, convert_ui, create_translate
+from PyQt5.QtWidgets import QApplication
+
+from unidriver_py.unidriver import (
+    UnidriverDeviceBuilder,
+    UnidriverDLLWrapper,
+    UnidriverIO,
+    UnidriverScheme,
+)
 
 convert_resources(f'{get_python_lib()}/irspy/qt/resources', f'{GUI_FOLDER}/ui/resources')
 convert_ui(f'{GUI_FOLDER}/ui/', f'{GUI_FOLDER}/ui/py', resources_path='examples.gui.ui.resources')
