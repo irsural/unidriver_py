@@ -185,7 +185,7 @@ class BufferedNetVar(NetVar[T]):
         self.__simple_net_var = simple_net_var
 
     def get(self) -> T:
-        if self.__timer.check() or not self.__timer.started():  # type: ignore
+        if self.__timer.check() or not self.__timer.started():
             return self.__simple_net_var.get()
         else:
             assert self.__buffer is not None
@@ -194,7 +194,7 @@ class BufferedNetVar(NetVar[T]):
     def set(self, value: T) -> None:
         self.__simple_net_var.set(value)
         self.__buffer = value
-        self.__timer.start()  # type: ignore
+        self.__timer.start()
 
     def type(self) -> NetVarType[T]:
         return self.__simple_net_var.type()
