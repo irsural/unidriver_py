@@ -1,15 +1,13 @@
 import struct
 from abc import ABCMeta, abstractmethod
-from enum import IntEnum
+from enum import IntEnum, Enum
 from typing import Any, Dict, Generic, Iterator, List, NamedTuple, Type, TypeVar, Union
-
 from irspy.utils import Timer
-from strenum import StrEnum
 
 from unidriver_py.unidriver import UnidriverIO
 
 
-class NetVarCTypes(StrEnum):
+class NetVarCTypes(str, Enum):
     U8 = 'u8'
     U16 = 'u16'
     U32 = 'u32'
@@ -21,6 +19,9 @@ class NetVarCTypes(StrEnum):
     F32 = 'f32'
     F64 = 'f64'
     BIT = 'bit'
+
+    def __str__(self):
+        return self.value
 
 
 class NetVarModes(IntEnum):
