@@ -1,5 +1,7 @@
+from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
-from typing import Any, Callable, Dict, Tuple
+from typing import Any
 
 from PyQt5.QtCore import QEvent, QTimer, QTranslator, pyqtSignal
 from PyQt5.QtWidgets import (
@@ -90,7 +92,7 @@ class EnumParamWidget(QComboBox):
         self.__scheme = scheme
         assert self.__param.type == ParamTypes.ENUM, 'Not enum'
         assert self.__param.enum_fields is not None, 'Enum has no fields'
-        self.__index_to_value: Dict[int, Tuple[int, int]] = {}
+        self.__index_to_value: dict[int, tuple[int, int]] = {}
         for i, (name_id, value) in enumerate(self.__param.enum_fields.items()):
             self.__index_to_value[i] = name_id, value
             self.addItem(self.__scheme.string(int(name_id)))
@@ -147,10 +149,8 @@ class BuilderWidget(QWidget):
             self.__handle = self.__device_builder.make_builder(builder_id=self.__builder_scheme.id)
         param = self.__unidriver_scheme.param(param_id)
         self.__device_builder.set_param(self.__handle, param.id, param.type, value)
-        try:
+        with suppress(KeyError):
             self.__blank_params.remove(param.id)
-        except KeyError:
-            pass
         self.ui.apply_btn.setEnabled(len(self.__blank_params) == 0)
 
     def __apply(self) -> None:

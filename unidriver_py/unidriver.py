@@ -1,10 +1,11 @@
 import ctypes
+from collections.abc import Iterable
 from copy import deepcopy
 from enum import IntEnum, StrEnum
 from itertools import chain
 from pathlib import Path
 from platform import system
-from typing import Any, Dict, Generic, Iterable, List, Optional, TypeVar
+from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel, TypeAdapter
 
@@ -24,20 +25,20 @@ class ParamScheme(BaseModel, Generic[T]):
     id: int
     name: int
     type: ParamTypes
-    default: Optional[T] = None
-    enum_fields: Optional[Dict[str, int]] = None
+    default: T | None = None
+    enum_fields: dict[str, int] | None = None
 
 
 class BuilderScheme(BaseModel):
     id: int
     name: int
-    params: List[int]
+    params: list[int]
 
 
 class GroupScheme(BaseModel):
     id: int
     name: int
-    builders: List[BuilderScheme]
+    builders: list[BuilderScheme]
 
 
 class ErrorScheme(BaseModel):
@@ -374,7 +375,8 @@ class UnidriverDeviceBuilder:
                     self.__dll.builder_set_param_enum(builder_handle, param_id, value)
                 )
             case _:
-                raise ValueError('Unexpected param type')
+                msg = 'Unexpected param type'
+                raise ValueError(msg)
 
     def apply(self, builder_handle: int) -> int:
         device_handle = UnidriverError.raise_if_error(self.__dll.builder_apply(builder_handle))
@@ -388,11 +390,11 @@ class UnidriverScheme:
         self.__dll = dll_initializer.dll
         self.__buf = ctypes.create_string_buffer(self.BUFFER_SIZE)
 
-        group_ta = TypeAdapter(List[GroupScheme])
+        group_ta = TypeAdapter(list[GroupScheme])
         self.__groups = group_ta.validate_json(self.__load_scheme())
-        errors_ta = TypeAdapter(List[ErrorScheme])
+        errors_ta = TypeAdapter(list[ErrorScheme])
         self.__errors = errors_ta.validate_json(self.__load_errors())
-        self.__params: Dict[int, ParamScheme[Any]] = {}
+        self.__params: dict[int, ParamScheme[Any]] = {}
 
     def __load_scheme(self) -> bytes:
         char_size = UnidriverError.raise_if_error(

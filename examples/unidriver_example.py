@@ -55,7 +55,7 @@ def netvar_main() -> None:
         hold_regs_reg=20,
         input_regs_reg=0,
     )
-    # dev = dev_fabric.create_mxnet_udp_client('192.168.0.99', '5006', 100, 10_000)
+    # dev = dev_fabric.create_mxnet_udp_client('192.168.0.99', '5006', 100, 10_000) # noqa: ERA001
     var_fabric = NetVarFabric(unidriver_io, dev)
 
     var: NetVar[int] = BufferedNetVar(
@@ -68,5 +68,5 @@ def netvar_main() -> None:
 
 
 if __name__ == '__main__':
-    # builder_main()
+    # builder_main() # noqa: ERA001
     netvar_main()

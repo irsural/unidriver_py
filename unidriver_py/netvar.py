@@ -1,9 +1,11 @@
 import struct
 from abc import ABCMeta, abstractmethod
+from collections.abc import Iterator
+from contextlib import suppress
 from enum import IntEnum, StrEnum
-from typing import Any, Dict, Generic, Iterator, List, NamedTuple, TypeVar
+from typing import Any, Generic, NamedTuple, TypeVar
 
-from irspy.utils import Timer
+from irspy.utils import Timer  # type: ignore[import-untyped]
 
 from unidriver_py.unidriver import UnidriverIO
 
@@ -38,7 +40,7 @@ class NetVarType(Generic[T], NamedTuple):
     format: str
 
 
-_types: Dict[NetVarCTypes, NetVarType[int | float | bool]] = {
+_types: dict[NetVarCTypes, NetVarType[int | float | bool]] = {
     NetVarCTypes.U8: NetVarType(
         name='u8', size=8, pytype_fabric=int, ctype=NetVarCTypes.U8, format='B'
     ),
@@ -267,15 +269,13 @@ def calc_next_netvar_index(
 
 class NetVarRepo:
     def __init__(self, unidriver: UnidriverIO, device_handle: int) -> None:
-        self.__netvars: List[NetVar[Any]] = []
+        self.__netvars: list[NetVar[Any]] = []
         self.__fabric = NetVarFabric(unidriver, device_handle)
 
     def push_back(self, type_code_: NetVarCTypes, mode: NetVarModes) -> None:
         last_var = None
-        try:
+        with suppress(IndexError):
             last_var = self.__netvars[-1]
-        except IndexError:
-            pass
         type_ = _types[type_code_]
         netvar = self.__fabric.make(
             '', type_code_, index=calc_next_netvar_index(type_, last_var), mode=mode
@@ -307,8 +307,8 @@ class NetVarRepo:
 
     def print(self) -> None:
         for var in self.__netvars:
-            print(var.index, var.type().size)
-        print('-------------')
+            print(var.index, var.type().size)  # noqa: T201
+        print('-------------')  # noqa: T201
 
     def __len__(self) -> int:
         return self.__netvars.__len__()
