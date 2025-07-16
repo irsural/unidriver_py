@@ -1,0 +1,58 @@
+name: Проверки
+
+on: push
+
+jobs:
+  type-check:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+
+          ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
+          ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
+
+      - uses: https://okr.irsural.ru/actions/add-ssh-keys@v1.1
+        with:
+            ssh-key: |
+              ${{ secrets.ACTIONS_PRIVATE_KEY_UNIDRIVER_PY }}
+            ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.3"
+          architecture: "x64"
+
+      - name: Install dependencies
+        run: python3 -m pip install .[dev]
+
+      - name: Run mypy
+        run: make analyze
+
+  lint:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+
+          ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
+          ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
+
+      - uses: https://okr.irsural.ru/actions/add-ssh-keys@v1.1
+        with:
+            ssh-key: |
+              ${{ secrets.ACTIONS_PRIVATE_KEY_UNIDRIVER_PY }}
+            ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.3"
+          architecture: "x64"
+
+      - name: Install dependencies
+        run: python3 -m pip install .[dev]
+
+      - name: Run ruff
+        run: make format
