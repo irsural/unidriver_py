@@ -362,7 +362,7 @@ class UnidriverDeviceBuilder:
             assert isinstance(value, int), f'value={value} type={type(value)}'
             result = self.__dll.builder_set_param_counter(builder_handle, param_id, value)
         else:
-            assert param_type == ParamTypes.ENUM, 'Неожиданный тип параметра'
+            assert param_type == ParamTypes.ENUM, f'Тип параметра "{param_type.value}" не обработан'
             assert isinstance(value, int)
             result = self.__dll.builder_set_param_enum(builder_handle, param_id, value)
 
