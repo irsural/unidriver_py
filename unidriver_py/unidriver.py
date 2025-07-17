@@ -1,6 +1,6 @@
 import ctypes
 from copy import deepcopy
-from enum import IntEnum, Enum
+from enum import IntEnum
 from itertools import chain
 from pathlib import Path
 import platform
@@ -10,12 +10,12 @@ from pydantic import BaseModel, TypeAdapter
 
 
 
-class ParamTypes(Enum):
-    INT32 = 'int32'
-    DOUBLE = 'double'
-    STRING = 'string'
-    COUNTER = 'counter'
-    ENUM = 'enum'
+class ParamTypes(IntEnum):
+    INT32 = 1
+    DOUBLE = 2
+    STRING = 3
+    COUNTER = 4
+    ENUM = 5
 
 
 T = TypeVar('T')
@@ -60,7 +60,7 @@ class UnidriverDLLWrapper:
         if sys == 'Windows':
             return 'libunidriver.dll'
         else:
-            raise NotImplementedError(f'{sys} не поддерживается.')
+            raise NotImplementedError(f'Платформа {sys} не поддерживается.')
 
     @classmethod
     def dll_path(cls) -> Path:
@@ -346,28 +346,28 @@ class UnidriverDeviceBuilder:
         self, builder_handle: int, param_id: int,
         param_type: ParamTypes, value: Union[int, float, str]
     ) -> None:
-        assert isinstance(param_type, ParamTypes), 'Unexpected param type'
-        result = 0
-        if param_type.value == ParamTypes.INT32.value:
+        if param_type == ParamTypes.INT32:
             assert isinstance(value, int)
             result = self.__dll.builder_set_param_int32(builder_handle, param_id, value)
-        elif param_type.value == ParamTypes.DOUBLE.value:
+        elif param_type == ParamTypes.DOUBLE:
             assert isinstance(value, float)
             result = self.__dll.builder_set_param_double(builder_handle, param_id, value)
-        elif param_type.value == ParamTypes.STRING.value:
+        elif param_type == ParamTypes.STRING:
             assert isinstance(value, str)
             buf_val = ctypes.create_string_buffer(value.encode('utf-8'))
             result = self.__dll.builder_set_param_u8str(
                     builder_handle, param_id, buf_val, len(buf_val)
                 )
-        elif param_type.value == ParamTypes.COUNTER.value:
+        elif param_type == ParamTypes.COUNTER:
             assert isinstance(value, int), f'value={value} type={type(value)}'
             result = self.__dll.builder_set_param_counter(builder_handle, param_id, value)
-        elif param_type.value == ParamTypes.ENUM.value:
+        elif param_type == ParamTypes.ENUM:
             assert isinstance(value, int)
             result = self.__dll.builder_set_param_enum(builder_handle, param_id, value)
+        else:
+            assert param_type == ParamTypes.ENUM, 'Unexpected param type'
 
-        if result >= 0:
+        if result < 0:
             raise ValueError
 
     def apply(self, builder_handle: int) -> int:
