@@ -60,7 +60,7 @@ class UnidriverDLLWrapper:
         if sys == 'Windows':
             return 'libunidriver.dll'
         else:
-            raise NotImplementedError(f'Платформа {sys} не поддерживается.')
+            raise NotImplementedError(f'Платформа "{sys}" не поддерживается.')
 
     @classmethod
     def dll_path(cls) -> Path:
@@ -361,14 +361,13 @@ class UnidriverDeviceBuilder:
         elif param_type == ParamTypes.COUNTER:
             assert isinstance(value, int), f'value={value} type={type(value)}'
             result = self.__dll.builder_set_param_counter(builder_handle, param_id, value)
-        elif param_type == ParamTypes.ENUM:
+        else:
+            assert param_type == ParamTypes.ENUM, 'Неожиданный тип параметра'
             assert isinstance(value, int)
             result = self.__dll.builder_set_param_enum(builder_handle, param_id, value)
-        else:
-            assert param_type == ParamTypes.ENUM, 'Unexpected param type'
 
         if result < 0:
-            raise ValueError
+            raise UnidriverError(result)
 
     def apply(self, builder_handle: int) -> int:
         device_handle = UnidriverError.raise_if_error(self.__dll.builder_apply(builder_handle))
