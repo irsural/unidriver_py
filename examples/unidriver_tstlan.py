@@ -9,9 +9,14 @@ load_dotenv(SRC_FOLDER / 'unidriver_py' / '.env')
 sys.path.append(SRC_FOLDER.as_posix())
 
 import traceback
-
 from distutils.sysconfig import get_python_lib
-from irspy.qt.ui_to_py import compile_ts, convert_resources, convert_ui, create_translate
+
+from irspy.qt.ui_to_py import (  # type: ignore[import]
+    compile_ts,
+    convert_resources,
+    convert_ui,
+    create_translate,
+)
 from PyQt5.QtWidgets import QApplication
 
 from unidriver_py.unidriver import (

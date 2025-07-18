@@ -1,4 +1,5 @@
 import sys
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -47,24 +48,25 @@ def netvar_main() -> None:
     unidriver_dll = UnidriverDLLWrapper()
     unidriver_io = UnidriverIO(unidriver_dll)
     dev_fabric = UnidriverDeviceFabric(unidriver_dll)
-    dev = dev_fabric.create_modbus_udp_client(
-        '192.168.0.99',
-        '5006',
-        discr_inputs_size_byte=0,
-        coils_size_byte=0,
-        hold_regs_reg=20,
-        input_regs_reg=0,
-    )
-    # dev = dev_fabric.create_mxnet_udp_client('192.168.0.99', '5006', 100, 10_000) # noqa: ERA001
+    # dev = dev_fabric.create_modbus_udp_client(
+    #     '192.168.0.99',
+    #     '5006',
+    #     discr_inputs_size_byte=0,
+    #     coils_size_byte=0,
+    #     hold_regs_reg=20,
+    #     input_regs_reg=0,
+    # )
+    dev = dev_fabric.create_mxnet_udp_client('192.168.0.180', '5006', 100, 10_000)  # noqa: ERA001
     var_fabric = NetVarFabric(unidriver_io, dev)
 
     var: NetVar[int] = BufferedNetVar(
-        var_fabric.make('', NetVarCTypes.U32, index=NetVarIndex(4), mode=NetVarModes.RW), 2
+        var_fabric.make('', NetVarCTypes.F32, index=NetVarIndex(48), mode=NetVarModes.R), 2
     )
-    var.set(5)
+
     while True:
         unidriver_io.tick()
         print(var.get())
+        time.sleep(0.25)
 
 
 if __name__ == '__main__':

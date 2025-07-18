@@ -1,8 +1,10 @@
 import struct
 from abc import ABCMeta, abstractmethod
-from enum import IntEnum, Enum
+from contextlib import suppress
+from enum import Enum, IntEnum
 from typing import Any, Dict, Generic, Iterator, List, NamedTuple, Type, TypeVar, Union
-from irspy.utils import Timer
+
+from irspy.utils import Timer  # type: ignore[import]
 
 from unidriver_py.unidriver import UnidriverIO
 
@@ -20,7 +22,7 @@ class NetVarCTypes(str, Enum):
     F64 = 'f64'
     BIT = 'bit'
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.value
 
 
@@ -40,7 +42,7 @@ class NetVarType(Generic[T], NamedTuple):
     format: str
 
 
-_types: Dict[NetVarCTypes, NetVarType] = {
+_types: Dict[NetVarCTypes, NetVarType] = {  # type: ignore[type-arg]
     NetVarCTypes.U8: NetVarType(
         name='u8', size=8, pytype_fabric=int, ctype=NetVarCTypes.U8, format='B'
     ),
@@ -95,7 +97,7 @@ class NetVar(Generic[T], metaclass=ABCMeta):
         pass
 
     @abstractmethod
-    def type(self) -> NetVarType:
+    def type(self) -> NetVarType:  # type: ignore[type-arg]
         pass
 
     @abstractmethod
@@ -121,7 +123,7 @@ class SimpleNetVar(NetVar[T]):
         unidriver: UnidriverIO,
         name: str,
         device_handle: int,
-        type_: NetVarType,
+        type_: NetVarType,  # type: ignore[type-arg]
         index: NetVarIndex,
         mode: NetVarModes,
     ) -> None:
@@ -146,7 +148,7 @@ class SimpleNetVar(NetVar[T]):
                 self.__device_handle, self.__index.byte_index, self.__type.size // 8
             )
             val = struct.unpack(self.__type.format, bytes_)[0]
-        return self.__type.pytype_fabric(val)  # type: ignore
+        return self.__type.pytype_fabric(val)  # type: ignore[no-any-return]
 
     def set(self, value: T) -> None:
         assert self.__mode == NetVarModes.RW
@@ -161,7 +163,7 @@ class SimpleNetVar(NetVar[T]):
             _bytes = struct.pack(self.__type.format, value)
             self.__unidriver.write_bytes(self.__device_handle, self.__index.byte_index, _bytes)
 
-    def type(self) -> NetVarType:
+    def type(self) -> NetVarType:  # type: ignore[type-arg]
         return self.__type
 
     def index(self) -> NetVarIndex:
@@ -182,21 +184,23 @@ class BufferedNetVar(NetVar[T]):
         self.__delay = delay
         self.__buffer: Union[T, None] = None
         self.__timer = Timer(self.__delay)
-        self.__simple_net_var = simple_net_var
+        self.__simple_net_var: Union[SimpleNetVar[int], SimpleNetVar[float], SimpleNetVar[bool]] = (
+            simple_net_var
+        )
 
     def get(self) -> T:
         if self.__timer.check() or not self.__timer.started():
-            return self.__simple_net_var.get()
+            return self.__simple_net_var.get()  # type: ignore[return-value]
         else:
             assert self.__buffer is not None
             return self.__buffer
 
     def set(self, value: T) -> None:
-        self.__simple_net_var.set(value)
+        self.__simple_net_var.set(value)  # type: ignore[arg-type]
         self.__buffer = value
         self.__timer.start()
 
-    def type(self) -> NetVarType:
+    def type(self) -> NetVarType:  # type: ignore[type-arg]
         return self.__simple_net_var.type()
 
     def index(self) -> NetVarIndex:
@@ -236,7 +240,8 @@ class NetVarFabric:
 
 
 def calc_next_netvar_index(
-    type_: NetVarType, last_var: Union[NetVar[Any], None] = None
+    type_: NetVarType,  # type: ignore[type-arg]
+    last_var: Union[NetVar[Any], None] = None,
 ) -> NetVarIndex:
     if last_var is None:
         return NetVarIndex(byte_index=0, bit_index=0 if type_.ctype == NetVarCTypes.BIT else None)
