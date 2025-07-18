@@ -1,21 +1,21 @@
 import ctypes
-from collections.abc import Iterable
 from copy import deepcopy
-from enum import IntEnum, StrEnum
+from enum import IntEnum
 from itertools import chain
 from pathlib import Path
-from platform import system
-from typing import Any, Generic, TypeVar
+import platform
+from typing import Any, Dict, Generic, Iterable, List, Optional, TypeVar, Union
 
 from pydantic import BaseModel, TypeAdapter
 
 
-class ParamTypes(StrEnum):
-    INT32 = 'int32'
-    DOUBLE = 'double'
-    STRING = 'string'
-    COUNTER = 'counter'
-    ENUM = 'enum'
+
+class ParamTypes(IntEnum):
+    INT32 = 1
+    DOUBLE = 2
+    STRING = 3
+    COUNTER = 4
+    ENUM = 5
 
 
 T = TypeVar('T')
@@ -25,20 +25,20 @@ class ParamScheme(BaseModel, Generic[T]):
     id: int
     name: int
     type: ParamTypes
-    default: T | None = None
-    enum_fields: dict[str, int] | None = None
+    default: Optional[T] = None
+    enum_fields: Optional[Dict[str, int]] = None
 
 
 class BuilderScheme(BaseModel):
     id: int
     name: int
-    params: list[int]
+    params: List[int]
 
 
 class GroupScheme(BaseModel):
     id: int
     name: int
-    builders: list[BuilderScheme]
+    builders: List[BuilderScheme]
 
 
 class ErrorScheme(BaseModel):
@@ -47,20 +47,20 @@ class ErrorScheme(BaseModel):
 
 
 class UnidriverDLLWrapper:
-    def __init__(self, unidriver_dll_path: str | None = None) -> None:
+    def __init__(self, unidriver_dll_path: Union[str, None] = None) -> None:
         if unidriver_dll_path is None:
             unidriver_dll_path = self.dll_path().as_posix()
         self.__dll = self.__setup_dll(unidriver_dll_path)
 
     @staticmethod
     def dll_name() -> str:
-        match system():
-            case 'Linux':
-                return 'libunidriver.so'
-            case 'Windows':
-                return 'libunidriver.dll'
-            case _:
-                raise ValueError
+        sys = platform.system()
+        if sys == 'Linux':
+            return 'libunidriver.so'
+        if sys == 'Windows':
+            return 'libunidriver.dll'
+        else:
+            raise NotImplementedError(f'Платформа "{sys}" не поддерживается.')
 
     @classmethod
     def dll_path(cls) -> Path:
@@ -147,7 +147,7 @@ class UnidriverDLLWrapper:
         dll.create_tcp_server_hardflow.restype = res_t
         dll.create_tcp_server_hardflow.argtypes = [ctypes.c_char_p]
 
-        if system() == 'Windows':
+        if platform.system() == 'Windows':
             dll.create_ni_usb_gpib_hardflow.restype = res_t
             dll.create_ni_usb_gpib_hardflow.argtypes = [
                 ctypes.c_size_t,
@@ -326,9 +326,9 @@ class UnidriverDeviceBuilder:
 
     def make_builder(
         self,
-        group_scheme_index: int | None = None,
-        builder_scheme_index: int | None = None,
-        builder_id: int | None = None,
+        group_scheme_index: Union[int, None] = None,
+        builder_scheme_index: Union[int, None] = None,
+        builder_id: Union[int, None] = None,
     ) -> int:
         if builder_id is None:
             assert group_scheme_index is not None
@@ -343,40 +343,31 @@ class UnidriverDeviceBuilder:
         return builder_handle
 
     def set_param(
-        self, builder_handle: int, param_id: int, param_type: ParamTypes, value: int | float | str
+        self, builder_handle: int, param_id: int,
+        param_type: ParamTypes, value: Union[int, float, str]
     ) -> None:
-        match param_type:
-            case ParamTypes.INT32:
-                assert isinstance(value, int)
-                UnidriverError.raise_if_error(
-                    self.__dll.builder_set_param_int32(builder_handle, param_id, value)
+        if param_type == ParamTypes.INT32:
+            assert isinstance(value, int)
+            result = self.__dll.builder_set_param_int32(builder_handle, param_id, value)
+        elif param_type == ParamTypes.DOUBLE:
+            assert isinstance(value, float)
+            result = self.__dll.builder_set_param_double(builder_handle, param_id, value)
+        elif param_type == ParamTypes.STRING:
+            assert isinstance(value, str)
+            buf_val = ctypes.create_string_buffer(value.encode('utf-8'))
+            result = self.__dll.builder_set_param_u8str(
+                    builder_handle, param_id, buf_val, len(buf_val)
                 )
-            case ParamTypes.DOUBLE:
-                assert isinstance(value, float)
-                UnidriverError.raise_if_error(
-                    self.__dll.builder_set_param_double(builder_handle, param_id, value)
-                )
-            case ParamTypes.STRING:
-                assert isinstance(value, str)
-                buf_val = ctypes.create_string_buffer(value.encode('utf-8'))
-                UnidriverError.raise_if_error(
-                    self.__dll.builder_set_param_u8str(
-                        builder_handle, param_id, buf_val, len(buf_val)
-                    )
-                )
-            case ParamTypes.COUNTER:
-                assert isinstance(value, int), f'value={value} type={type(value)}'
-                UnidriverError.raise_if_error(
-                    self.__dll.builder_set_param_counter(builder_handle, param_id, value)
-                )
-            case ParamTypes.ENUM:
-                assert isinstance(value, int)
-                UnidriverError.raise_if_error(
-                    self.__dll.builder_set_param_enum(builder_handle, param_id, value)
-                )
-            case _:
-                msg = 'Unexpected param type'
-                raise ValueError(msg)
+        elif param_type == ParamTypes.COUNTER:
+            assert isinstance(value, int), f'value={value} type={type(value)}'
+            result = self.__dll.builder_set_param_counter(builder_handle, param_id, value)
+        else:
+            assert param_type == ParamTypes.ENUM, f'Тип параметра "{param_type.value}" не обработан'
+            assert isinstance(value, int)
+            result = self.__dll.builder_set_param_enum(builder_handle, param_id, value)
+
+        if result < 0:
+            raise UnidriverError(result)
 
     def apply(self, builder_handle: int) -> int:
         device_handle = UnidriverError.raise_if_error(self.__dll.builder_apply(builder_handle))
@@ -390,11 +381,11 @@ class UnidriverScheme:
         self.__dll = dll_initializer.dll
         self.__buf = ctypes.create_string_buffer(self.BUFFER_SIZE)
 
-        group_ta = TypeAdapter(list[GroupScheme])
+        group_ta = TypeAdapter(List[GroupScheme])
         self.__groups = group_ta.validate_json(self.__load_scheme())
-        errors_ta = TypeAdapter(list[ErrorScheme])
+        errors_ta = TypeAdapter(List[ErrorScheme])
         self.__errors = errors_ta.validate_json(self.__load_errors())
-        self.__params: dict[int, ParamScheme[Any]] = {}
+        self.__params: Dict[int, ParamScheme[Any]] = {}
 
     def __load_scheme(self) -> bytes:
         char_size = UnidriverError.raise_if_error(

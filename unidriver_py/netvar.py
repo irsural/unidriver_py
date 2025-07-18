@@ -1,16 +1,13 @@
 import struct
 from abc import ABCMeta, abstractmethod
-from collections.abc import Iterator
-from contextlib import suppress
-from enum import IntEnum, StrEnum
-from typing import Any, Generic, NamedTuple, TypeVar
-
-from irspy.utils import Timer  # type: ignore[import-untyped]
+from enum import IntEnum, Enum
+from typing import Any, Dict, Generic, Iterator, List, NamedTuple, Type, TypeVar, Union
+from irspy.utils import Timer
 
 from unidriver_py.unidriver import UnidriverIO
 
 
-class NetVarCTypes(StrEnum):
+class NetVarCTypes(str, Enum):
     U8 = 'u8'
     U16 = 'u16'
     U32 = 'u32'
@@ -23,24 +20,27 @@ class NetVarCTypes(StrEnum):
     F64 = 'f64'
     BIT = 'bit'
 
+    def __str__(self):
+        return self.value
+
 
 class NetVarModes(IntEnum):
     R = 0
     RW = 1
 
 
-T = TypeVar('T')
+T = TypeVar('T', int, float, bool)
 
 
 class NetVarType(Generic[T], NamedTuple):
     name: str
     size: int
-    pytype_fabric: type[T]
+    pytype_fabric: Type[T]
     ctype: NetVarCTypes
     format: str
 
 
-_types: dict[NetVarCTypes, NetVarType[int | float | bool]] = {
+_types: Dict[NetVarCTypes, NetVarType] = {
     NetVarCTypes.U8: NetVarType(
         name='u8', size=8, pytype_fabric=int, ctype=NetVarCTypes.U8, format='B'
     ),
@@ -79,7 +79,7 @@ _types: dict[NetVarCTypes, NetVarType[int | float | bool]] = {
 
 class NetVarIndex(NamedTuple):
     byte_index: int
-    bit_index: int | None = None
+    bit_index: Union[int, None] = None
 
     def __repr__(self) -> str:
         return f'{self.byte_index}' + (f'-{self.bit_index}' if self.bit_index is not None else '')
@@ -95,7 +95,7 @@ class NetVar(Generic[T], metaclass=ABCMeta):
         pass
 
     @abstractmethod
-    def type(self) -> NetVarType[T]:
+    def type(self) -> NetVarType:
         pass
 
     @abstractmethod
@@ -121,7 +121,7 @@ class SimpleNetVar(NetVar[T]):
         unidriver: UnidriverIO,
         name: str,
         device_handle: int,
-        type_: NetVarType[T],
+        type_: NetVarType,
         index: NetVarIndex,
         mode: NetVarModes,
     ) -> None:
@@ -161,7 +161,7 @@ class SimpleNetVar(NetVar[T]):
             _bytes = struct.pack(self.__type.format, value)
             self.__unidriver.write_bytes(self.__device_handle, self.__index.byte_index, _bytes)
 
-    def type(self) -> NetVarType[T]:
+    def type(self) -> NetVarType:
         return self.__type
 
     def index(self) -> NetVarIndex:
@@ -180,7 +180,7 @@ class SimpleNetVar(NetVar[T]):
 class BufferedNetVar(NetVar[T]):
     def __init__(self, simple_net_var: SimpleNetVar[T], delay: int) -> None:
         self.__delay = delay
-        self.__buffer: T | None = None
+        self.__buffer: Union[T, None] = None
         self.__timer = Timer(self.__delay)
         self.__simple_net_var = simple_net_var
 
@@ -196,7 +196,7 @@ class BufferedNetVar(NetVar[T]):
         self.__buffer = value
         self.__timer.start()
 
-    def type(self) -> NetVarType[T]:
+    def type(self) -> NetVarType:
         return self.__simple_net_var.type()
 
     def index(self) -> NetVarIndex:
@@ -216,13 +216,13 @@ class NetVarFabric:
     def __init__(self, unidriver: UnidriverIO, device_handle: int) -> None:
         self.__unidriver = unidriver
         self.__device_handle = device_handle
-        self.__last_var: NetVar[Any] | None = None
+        self.__last_var: Union[NetVar[Any], None] = None
 
     def make(
         self,
         name: str,
         type_code_: NetVarCTypes,
-        index: NetVarIndex | None | int = None,
+        index: Union[NetVarIndex, None, int] = None,
         mode: NetVarModes = NetVarModes.RW,
     ) -> SimpleNetVar[Any]:
         type_ = _types[type_code_]
@@ -236,7 +236,7 @@ class NetVarFabric:
 
 
 def calc_next_netvar_index(
-    type_: NetVarType[Any], last_var: NetVar[Any] | None = None
+    type_: NetVarType, last_var: Union[NetVar[Any], None] = None
 ) -> NetVarIndex:
     if last_var is None:
         return NetVarIndex(byte_index=0, bit_index=0 if type_.ctype == NetVarCTypes.BIT else None)
@@ -269,7 +269,7 @@ def calc_next_netvar_index(
 
 class NetVarRepo:
     def __init__(self, unidriver: UnidriverIO, device_handle: int) -> None:
-        self.__netvars: list[NetVar[Any]] = []
+        self.__netvars: List[NetVar[Any]] = []
         self.__fabric = NetVarFabric(unidriver, device_handle)
 
     def push_back(self, type_code_: NetVarCTypes, mode: NetVarModes) -> None:
