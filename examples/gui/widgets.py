@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 from collections.abc import Callable
 from contextlib import suppress
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict, List, Tuple, Union, cast
 
 from PyQt5.QtCore import QEvent, QTimer, QTranslator, pyqtSignal
 from PyQt5.QtWidgets import (
@@ -39,21 +41,21 @@ def make_param_widget(
     param: ParamScheme[Any],
     slot: Callable[[Any], None],
     scheme: UnidriverScheme,
-    parent: QWidget | None = None,
+    parent: Union[QWidget, None] = None,
 ) -> QWidget:
-    match param.type:
-        case ParamTypes.STRING:
-            widget = TextParamWidget(param, parent)
-        case ParamTypes.INT32:
-            widget = IntParamWidget(param, parent)
-        case ParamTypes.DOUBLE:
-            raise NotImplementedError
-        case ParamTypes.ENUM:
-            widget = EnumParamWidget(param, scheme, parent)
-        case ParamTypes.COUNTER:
-            widget = IntParamWidget(param, parent)
-        case _:
-            raise ValueError
+    widget: Union[TextParamWidget, IntParamWidget, EnumParamWidget]
+    if param.type == ParamTypes.STRING:
+        widget = TextParamWidget(param, parent)
+    elif param.type == ParamTypes.INT32:
+        widget = IntParamWidget(param, parent)
+    elif param.type == ParamTypes.DOUBLE:
+        raise NotImplementedError
+    elif param.type == ParamTypes.ENUM:
+        widget = EnumParamWidget(param, scheme, parent)
+    else:
+        assert param.type == ParamTypes.COUNTER
+        widget = IntParamWidget(param, parent)
+
     widget.param_changed.connect(slot)
     return widget
 
@@ -61,7 +63,7 @@ def make_param_widget(
 class TextParamWidget(QLineEdit):
     param_changed = pyqtSignal(str)
 
-    def __init__(self, param: ParamScheme[Any], parent: QWidget | None = None) -> None:
+    def __init__(self, param: ParamScheme[Any], parent: Union[QWidget, None] = None) -> None:
         super().__init__(parent)
         self.__param = param
         self.editingFinished.connect(lambda: self.param_changed.emit(self.text()))
@@ -72,7 +74,7 @@ class TextParamWidget(QLineEdit):
 class IntParamWidget(QSpinBox):
     param_changed = pyqtSignal(int)
 
-    def __init__(self, param: ParamScheme[Any], parent: QWidget | None = None) -> None:
+    def __init__(self, param: ParamScheme[Any], parent: Union[QWidget, None] = None) -> None:
         super().__init__(parent)
         self.setMaximum(10_000_000)
         self.__param = param
@@ -85,16 +87,16 @@ class EnumParamWidget(QComboBox):
     param_changed = pyqtSignal(int)
 
     def __init__(
-        self, param: ParamScheme[Any], scheme: UnidriverScheme, parent: QWidget | None = None
+        self, param: ParamScheme[Any], scheme: UnidriverScheme, parent: Union[QWidget, None] = None
     ) -> None:
         super().__init__(parent)
         self.__param = param
         self.__scheme = scheme
         assert self.__param.type == ParamTypes.ENUM, 'Not enum'
         assert self.__param.enum_fields is not None, 'Enum has no fields'
-        self.__index_to_value: dict[int, tuple[int, int]] = {}
+        self.__index_to_value: Dict[int, Tuple[int, int]] = {}
         for i, (name_id, value) in enumerate(self.__param.enum_fields.items()):
-            self.__index_to_value[i] = name_id, value
+            self.__index_to_value[i] = int(name_id), value
             self.addItem(self.__scheme.string(int(name_id)))
         self.currentIndexChanged.connect(
             lambda: self.param_changed.emit(self.__index_to_value[self.currentIndex()][1])
@@ -104,7 +106,7 @@ class EnumParamWidget(QComboBox):
         for i in range(self.count()):
             self.setItemText(i, self.__scheme.string(int(self.__index_to_value[i][0])))
 
-    def changeEvent(self, event) -> None:
+    def changeEvent(self, event: QEvent) -> None:
         if event.type() == QEvent.LanguageChange:
             self.retranslate_ui()
         super().changeEvent(event)
@@ -118,7 +120,7 @@ class BuilderWidget(QWidget):
         builder_scheme: BuilderScheme,
         unidriver_scheme: UnidriverScheme,
         device_builder: UnidriverDeviceBuilder,
-        parent: QWidget | None = None,
+        parent: Union[QWidget, None] = None,
     ) -> None:
         super().__init__(parent)
         self.ui = builder_widget.Ui_BuilderWidget()
@@ -126,7 +128,7 @@ class BuilderWidget(QWidget):
         self.__builder_scheme = builder_scheme
         self.__unidriver_scheme = unidriver_scheme
         self.__device_builder = device_builder
-        self.__handle: int | None = None
+        self.__handle: Union[int, None] = None
         self.__blank_params = set(self.__builder_scheme.params)
         for param_id in self.__builder_scheme.params:
             param = self.__unidriver_scheme.param(param_id)
@@ -161,7 +163,7 @@ class BuilderWidget(QWidget):
         self.applied.emit(device_handle)
         self.__handle = None
 
-    def changeEvent(self, event) -> None:
+    def changeEvent(self, event: QEvent) -> None:
         if event.type() == QEvent.LanguageChange:
             self.retranslate_ui()
         super().changeEvent(event)
@@ -171,7 +173,7 @@ class BuilderWidget(QWidget):
         for i, param_id in enumerate(self.__builder_scheme.params):
             param = self.__unidriver_scheme.param(param_id)
             string = self.__unidriver_scheme.string(param.name)
-            edit: QLineEdit = self.ui.form_layout.itemAt(i * 2).widget()
+            edit = cast(QLineEdit, self.ui.form_layout.itemAt(i * 2).widget())
             if edit:
                 edit.setText(string)
 
@@ -184,7 +186,7 @@ class GroupWidget(QWidget):
         group_scheme: GroupScheme,
         unidriver_scheme: UnidriverScheme,
         device_builder: UnidriverDeviceBuilder,
-        parent: QWidget | None = None,
+        parent: Union[QWidget, None] = None,
     ) -> None:
         super().__init__(parent)
         self.ui = group_widget.Ui_group_widget()
@@ -231,7 +233,7 @@ class SchemeWidget(QWidget):
         self,
         unidriver_scheme: UnidriverScheme,
         device_builder: UnidriverDeviceBuilder,
-        parent: QWidget | None = None,
+        parent: Union[QWidget, None] = None,
     ) -> None:
         super().__init__(parent)
         self.ui = scheme_widget.Ui_scheme_widget()
@@ -269,13 +271,13 @@ class DeviceIOWidget(QWidget):
     VALUE_COL_INDEX = 0
     COMBO_COL_INDEX = 1
 
-    def __init__(self, dev_io: UnidriverIO, parent: QWidget | None = None) -> None:
+    def __init__(self, dev_io: UnidriverIO, parent: Union[QWidget, None] = None) -> None:
         super().__init__(parent)
         self.ui = device_io_widget.Ui_DeviceIOWidget()
         self.ui.setupUi(self)  # type: ignore
         self.__dev_io = dev_io
-        self.__dev_handle: int | None = None
-        self.__var_repo: NetVarRepo | None
+        self.__dev_handle: Union[int, None] = None
+        self.__var_repo: Union[NetVarRepo, None]
 
         self.__timer = QTimer()
         self.__timer.timeout.connect(self.__tick)
@@ -316,8 +318,9 @@ class DeviceIOWidget(QWidget):
 
     def __save(self) -> None:
         with open(f'{CURRENT_FOLDER}/vars.txt', 'w') as file:
+            assert self.__var_repo is not None
             for var in self.__var_repo:
-                file.write(var.type.ctype)
+                file.write(var.type.ctype)  # type: ignore[attr-defined]
                 file.write('\n')
 
     def set_device_handle(self, device_handle: int) -> None:
@@ -345,7 +348,7 @@ class DeviceIOWidget(QWidget):
         else:
             self.__var_repo.pop_back(prev_cnt - new_cnt)
 
-    def __add_row(self, index: int, type_=NetVarCTypes.U8) -> None:
+    def __add_row(self, index: int, type_: NetVarCTypes = NetVarCTypes.U8) -> None:
         type_combo = QComboBox(self)
         for t in NetVarCTypes:
             type_combo.addItem(t)
@@ -353,7 +356,7 @@ class DeviceIOWidget(QWidget):
         def make_combo_slot(row_index: int) -> Callable[[int], None]:
             def slot(type_index: int) -> None:
                 # TODO: Переделать
-                type_ = NetVarCTypes(list(NetVarCTypes)[type_index])
+                type_ = NetVarCTypes(List(NetVarCTypes)[type_index])
                 self.__change_var_type(row_index, type_)
 
             return slot
@@ -365,12 +368,13 @@ class DeviceIOWidget(QWidget):
 
             return slot
 
-        type_combo.setCurrentIndex(list(NetVarCTypes).index(type_))
+        type_combo.setCurrentIndex(List(NetVarCTypes).index(type_))
         type_combo.currentIndexChanged.connect(make_combo_slot(index))
         self.ui.table.setCellWidget(index, self.COMBO_COL_INDEX, type_combo)
         edit = QLineEdit()
         edit.editingFinished.connect(make_edit_slot(index, edit))
         self.ui.table.setCellWidget(index, self.VALUE_COL_INDEX, edit)
+        assert self.__var_repo is not None
         self.__var_repo.push_back(type_, NetVarModes.RW)
 
     def __change_var_type(self, var_index: int, type_: NetVarCTypes) -> None:
@@ -381,6 +385,7 @@ class DeviceIOWidget(QWidget):
         if self.__dev_handle is None:
             return
         self.__dev_io.tick()
+        assert self.__var_repo is not None
         for i, netvar in enumerate(self.__var_repo):
             if (
                 i == self.ui.table.currentRow()
@@ -388,7 +393,7 @@ class DeviceIOWidget(QWidget):
             ):
                 continue
             val = netvar.get()
-            edit: QLineEdit = self.ui.table.cellWidget(i, self.VALUE_COL_INDEX)
+            edit = cast(QLineEdit, self.ui.table.cellWidget(i, self.VALUE_COL_INDEX))
             if edit:
                 edit.setText(str(val))
         connected_text = '<div><font color="green">' + self.tr('ПОДКЛЮЧЕН') + '</font></div>'
@@ -427,11 +432,15 @@ class MainWidget(QWidget):
 
     def __change_lang(self) -> None:
         self.__scheme.set_lang(self.ui.langs_combo.currentText())
-        if qm_file := self.ui.langs_combo.currentData():
+        qm_file = self.ui.langs_combo.currentData()
+        app = QApplication.instance()
+        if qm_file:
             self.__qtranslator.load(qm_file)
-            QApplication.instance().installTranslator(self.__qtranslator)
+            assert app is not None
+            app.installTranslator(self.__qtranslator)
         else:
-            QApplication.instance().removeTranslator(self.__qtranslator)
+            assert app is not None
+            app.removeTranslator(self.__qtranslator)
 
     def __device_created(self, device_handle: int) -> None:
         self.__device_io_widget.set_device_handle(device_handle)

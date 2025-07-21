@@ -1,7 +1,7 @@
 import ctypes
 import platform
 from copy import deepcopy
-from enum import IntEnum
+from enum import Enum, IntEnum
 from itertools import chain
 from pathlib import Path
 from typing import Any, Dict, Generic, Iterable, List, Optional, TypeVar, Union
@@ -9,12 +9,15 @@ from typing import Any, Dict, Generic, Iterable, List, Optional, TypeVar, Union
 from pydantic import BaseModel, TypeAdapter
 
 
-class ParamTypes(IntEnum):
-    INT32 = 1
-    DOUBLE = 2
-    STRING = 3
-    COUNTER = 4
-    ENUM = 5
+class ParamTypes(str, Enum):
+    INT32 = 'int32'
+    DOUBLE = 'double'
+    STRING = 'string'
+    COUNTER = 'counter'
+    ENUM = 'enum'
+
+    def __str__(self) -> str:
+        return self.value
 
 
 T = TypeVar('T')
