@@ -42,7 +42,8 @@ class NetVarType(Generic[T], NamedTuple):
     format: str
 
 
-_types: Dict[NetVarCTypes, NetVarType] = {  # type: ignore[type-arg]
+_NetVarTypes = Union['NetVarType[int]', 'NetVarType[float]', 'NetVarType[bool]']
+_types: Dict[NetVarCTypes, _NetVarTypes] = {
     NetVarCTypes.U8: NetVarType(
         name='u8', size=8, pytype_fabric=int, ctype=NetVarCTypes.U8, format='B'
     ),
@@ -117,13 +118,13 @@ class NetVar(Generic[T], metaclass=ABCMeta):
         pass
 
 
-class SimpleNetVar(NetVar[T]):
+class SimpleNetVar(NetVar[T], Generic[T]):
     def __init__(
         self,
         unidriver: UnidriverIO,
         name: str,
         device_handle: int,
-        type_: NetVarType,  # type: ignore[type-arg]
+        type_: 'NetVarType[T]',
         index: NetVarIndex,
         mode: NetVarModes,
     ) -> None:
@@ -132,7 +133,7 @@ class SimpleNetVar(NetVar[T]):
         ), f'Invalid bit index for bit network variable, {index}, {type_.ctype.name}'
         self.__unidriver = unidriver
         self.__name = name
-        self.__type = type_
+        self.__type: NetVarType[T] = type_
         self.__index = index
         self.__mode = mode
         self.__device_handle = device_handle
@@ -148,7 +149,7 @@ class SimpleNetVar(NetVar[T]):
                 self.__device_handle, self.__index.byte_index, self.__type.size // 8
             )
             val = struct.unpack(self.__type.format, bytes_)[0]
-        return self.__type.pytype_fabric(val)  # type: ignore[no-any-return]
+        return self.__type.pytype_fabric(val)
 
     def set(self, value: T) -> None:
         assert self.__mode == NetVarModes.RW
@@ -163,7 +164,7 @@ class SimpleNetVar(NetVar[T]):
             _bytes = struct.pack(self.__type.format, value)
             self.__unidriver.write_bytes(self.__device_handle, self.__index.byte_index, _bytes)
 
-    def type(self) -> NetVarType:  # type: ignore[type-arg]
+    def type(self) -> 'NetVarType[T]':
         return self.__type
 
     def index(self) -> NetVarIndex:
@@ -228,13 +229,15 @@ class NetVarFabric:
         type_code_: NetVarCTypes,
         index: Union[NetVarIndex, None, int] = None,
         mode: NetVarModes = NetVarModes.RW,
-    ) -> SimpleNetVar[Any]:
-        type_ = _types[type_code_]
+    ) -> Union[SimpleNetVar[int], SimpleNetVar[float], SimpleNetVar[bool]]:
+        type_: _NetVarTypes = _types[type_code_]
         if index is None:
             index = calc_next_netvar_index(type_, self.__last_var)
         elif isinstance(index, int):
             index = NetVarIndex(index)
-        net_var = SimpleNetVar(self.__unidriver, name, self.__device_handle, type_, index, mode)
+        net_var: SimpleNetVar[Any] = SimpleNetVar(
+            self.__unidriver, name, self.__device_handle, type_, index, mode
+        )
         self.__last_var = net_var
         return net_var
 
