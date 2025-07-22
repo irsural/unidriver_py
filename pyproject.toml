@@ -82,7 +82,7 @@ logger-objects = ["src.log.logger"]
 "__init__.py" = ["F401", "F403"]
 "examples/*" = ["T20", "E402", "ERA001", "UP006", "UP007", "I001"]
 "scripts/*" = ["T20"]
-"unidriver_py/*" = ["UP046"]
+
 
 [tool.ruff.format]
 quote-style = "single"
@@ -92,7 +92,7 @@ line-ending = "auto"
 
 [tool.mypy]
 strict = true
-files = ["unidriver_py",]
+files = ["unidriver_py"]
 show_error_codes = true
 show_column_numbers = true
 warn_unreachable = true

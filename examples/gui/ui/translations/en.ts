@@ -4,52 +4,37 @@
 <context>
     <name>BuilderWidget</name>
     <message>
-        <location filename="../py/builder_widget.py" line="42"/>
+        <location filename="../py/builder_widget.py" line="40"/>
         <source>Form</source>
         <translation type="unfinished">Form</translation>
     </message>
     <message>
-        <location filename="../py/builder_widget.py" line="43"/>
-        <source>???????</source>
-        <translation type="obsolete">Create</translation>
-    </message>
-    <message>
-        <location filename="../py/builder_widget.py" line="43"/>
+        <location filename="../py/builder_widget.py" line="41"/>
         <source>Создать</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Create</translation>
     </message>
 </context>
 <context>
     <name>DeviceIOWidget</name>
     <message>
-        <location filename="../py/device_io_widget.py" line="64"/>
+        <location filename="../py/device_io_widget.py" line="62"/>
         <source>Form</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../py/device_io_widget.py" line="65"/>
+        <location filename="../py/device_io_widget.py" line="63"/>
         <source>_</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../widgets.py" line="399"/>
-        <source>?????????</source>
-        <translation type="obsolete">CONNECTED</translation>
-    </message>
-    <message>
-        <location filename="../../widgets.py" line="400"/>
-        <source>?? ?????????</source>
-        <translation type="obsolete">NOT CONNECTED</translation>
-    </message>
-    <message>
-        <location filename="../../widgets.py" line="399"/>
+        <location filename="../../widgets.py" line="374"/>
         <source>ПОДКЛЮЧЕН</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">CONNECTED</translation>
     </message>
     <message>
-        <location filename="../../widgets.py" line="400"/>
+        <location filename="../../widgets.py" line="375"/>
         <source>НЕ ПОДКЛЮЧЕН</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">NOT CONNECTED</translation>
     </message>
 </context>
 <context>
@@ -61,13 +46,8 @@
     </message>
     <message>
         <location filename="../py/main_widget.py" line="46"/>
-        <source>????</source>
-        <translation type="obsolete">Language</translation>
-    </message>
-    <message>
-        <location filename="../py/main_widget.py" line="46"/>
         <source>Язык</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Language</translation>
     </message>
 </context>
 <context>
@@ -79,13 +59,8 @@
     </message>
     <message>
         <location filename="../py/group_widget.py" line="47"/>
-        <source>?????????:</source>
-        <translation type="obsolete">Builders:</translation>
-    </message>
-    <message>
-        <location filename="../py/group_widget.py" line="47"/>
         <source>Строители:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Builders:</translation>
     </message>
 </context>
 <context>
@@ -97,13 +72,8 @@
     </message>
     <message>
         <location filename="../py/scheme_widget.py" line="53"/>
-        <source>??????:</source>
-        <translation type="obsolete">Groups:</translation>
-    </message>
-    <message>
-        <location filename="../py/scheme_widget.py" line="53"/>
         <source>Группы:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Groups:</translation>
     </message>
 </context>
 </TS>

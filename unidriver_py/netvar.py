@@ -1,6 +1,5 @@
 import struct
 from abc import ABCMeta, abstractmethod
-from contextlib import suppress
 from enum import Enum, IntEnum
 from typing import Any, Dict, Generic, Iterator, List, NamedTuple, Type, TypeVar, Union
 
@@ -98,7 +97,7 @@ class NetVar(Generic[T], metaclass=ABCMeta):
         pass
 
     @abstractmethod
-    def type(self) -> NetVarType:  # type: ignore[type-arg]
+    def type(self) -> 'NetVarType[T]':
         pass
 
     @abstractmethod
@@ -185,19 +184,17 @@ class BufferedNetVar(NetVar[T]):
         self.__delay = delay
         self.__buffer: Union[T, None] = None
         self.__timer = Timer(self.__delay)
-        self.__simple_net_var: Union[SimpleNetVar[int], SimpleNetVar[float], SimpleNetVar[bool]] = (
-            simple_net_var
-        )
+        self.__simple_net_var: SimpleNetVar[T] = simple_net_var
 
     def get(self) -> T:
         if self.__timer.check() or not self.__timer.started():
-            return self.__simple_net_var.get()  # type: ignore[return-value]
+            return self.__simple_net_var.get()
         else:
             assert self.__buffer is not None
             return self.__buffer
 
     def set(self, value: T) -> None:
-        self.__simple_net_var.set(value)  # type: ignore[arg-type]
+        self.__simple_net_var.set(value)
         self.__buffer = value
         self.__timer.start()
 
@@ -243,8 +240,7 @@ class NetVarFabric:
 
 
 def calc_next_netvar_index(
-    type_: NetVarType,  # type: ignore[type-arg]
-    last_var: Union[NetVar[Any], None] = None,
+    type_: 'NetVarType[T]', last_var: Union['NetVar[T]', None] = None
 ) -> NetVarIndex:
     if last_var is None:
         return NetVarIndex(byte_index=0, bit_index=0 if type_.ctype == NetVarCTypes.BIT else None)
@@ -281,9 +277,10 @@ class NetVarRepo:
         self.__fabric = NetVarFabric(unidriver, device_handle)
 
     def push_back(self, type_code_: NetVarCTypes, mode: NetVarModes) -> None:
-        last_var = None
-        with suppress(IndexError):
+        try:
             last_var = self.__netvars[-1]
+        except IndexError:
+            last_var = None
         type_ = _types[type_code_]
         netvar = self.__fabric.make(
             '', type_code_, index=calc_next_netvar_index(type_, last_var), mode=mode

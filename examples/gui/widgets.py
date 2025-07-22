@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from contextlib import suppress
 from pathlib import Path
-from typing import Any, Dict, List, Tuple, Union, cast
+from typing import Any, Dict, Tuple, Union, cast
 
 from PyQt5.QtCore import QEvent, QTimer, QTranslator, pyqtSignal
 from PyQt5.QtWidgets import (
@@ -277,7 +277,7 @@ class DeviceIOWidget(QWidget):
         self.ui.setupUi(self)  # type: ignore
         self.__dev_io = dev_io
         self.__dev_handle: Union[int, None] = None
-        self.__var_repo: Union[NetVarRepo, None]
+        self.__var_repo: Union[NetVarRepo, None] = None
 
         self.__timer = QTimer()
         self.__timer.timeout.connect(self.__tick)
@@ -356,7 +356,7 @@ class DeviceIOWidget(QWidget):
         def make_combo_slot(row_index: int) -> Callable[[int], None]:
             def slot(type_index: int) -> None:
                 # TODO: Переделать
-                type_ = NetVarCTypes(List(NetVarCTypes)[type_index])
+                type_ = NetVarCTypes(list(NetVarCTypes)[type_index])
                 self.__change_var_type(row_index, type_)
 
             return slot
@@ -368,7 +368,7 @@ class DeviceIOWidget(QWidget):
 
             return slot
 
-        type_combo.setCurrentIndex(List(NetVarCTypes).index(type_))
+        type_combo.setCurrentIndex(list(NetVarCTypes).index(type_))
         type_combo.currentIndexChanged.connect(make_combo_slot(index))
         self.ui.table.setCellWidget(index, self.COMBO_COL_INDEX, type_combo)
         edit = QLineEdit()
@@ -434,12 +434,12 @@ class MainWidget(QWidget):
         self.__scheme.set_lang(self.ui.langs_combo.currentText())
         qm_file = self.ui.langs_combo.currentData()
         app = QApplication.instance()
+        assert app is not None
         if qm_file:
             self.__qtranslator.load(qm_file)
-            assert app is not None
+
             app.installTranslator(self.__qtranslator)
         else:
-            assert app is not None
             app.removeTranslator(self.__qtranslator)
 
     def __device_created(self, device_handle: int) -> None:
