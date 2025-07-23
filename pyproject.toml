@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools", "setuptools-scm", "build"]
+requires = ["setuptools", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -98,5 +98,6 @@ local_partial_types = true
 strict_bytes = true
 
 [tool.cibuildwheel]
+before-build = "pip install build"
 build = "cp37-manylinux_x86_64"
 manylinux-x86_64-image = "quay.io/pypa/manylinux2010_x86_64:latest"
