@@ -1,8 +1,5 @@
-from __future__ import annotations
-
-from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Dict, Tuple, Union, Optional, cast
+from typing import Any, Dict, Tuple, Union, Optional, Callable, cast
 
 from PyQt5.QtCore import QEvent, QTimer, QTranslator, pyqtSignal
 from PyQt5.QtWidgets import (
