@@ -2,6 +2,9 @@
 requires = ["setuptools", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools]
+packages = ["unidriver_py"]
+
 [project]
 name = "unidriver_py"
 version = "2"
@@ -98,6 +101,6 @@ local_partial_types = true
 strict_bytes = true
 
 [tool.cibuildwheel]
-before-build = "pip install build setuptools wheel"
+before-build = "pip install --upgrade build setuptools wheel"
 build = "cp37-manylinux_x86_64"
 manylinux-x86_64-image = "quay.io/pypa/manylinux2010_x86_64:latest"
