@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from contextlib import suppress
 from pathlib import Path
-from typing import Any, Dict, Tuple, Union, cast
+from typing import Any, Dict, Tuple, Union, Optional, cast
 
 from PyQt5.QtCore import QEvent, QTimer, QTranslator, pyqtSignal
 from PyQt5.QtWidgets import (
@@ -41,7 +40,7 @@ def make_param_widget(
     param: ParamScheme[Any],
     slot: Callable[[Any], None],
     scheme: UnidriverScheme,
-    parent: Union[QWidget, None] = None,
+    parent: Optional[QWidget] = None,
 ) -> QWidget:
     widget: Union[TextParamWidget, IntParamWidget, EnumParamWidget]
     if param.type == ParamTypes.STRING:
@@ -63,7 +62,7 @@ def make_param_widget(
 class TextParamWidget(QLineEdit):
     param_changed = pyqtSignal(str)
 
-    def __init__(self, param: ParamScheme[Any], parent: Union[QWidget, None] = None) -> None:
+    def __init__(self, param: ParamScheme[Any], parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.__param = param
         self.editingFinished.connect(lambda: self.param_changed.emit(self.text()))
@@ -74,7 +73,7 @@ class TextParamWidget(QLineEdit):
 class IntParamWidget(QSpinBox):
     param_changed = pyqtSignal(int)
 
-    def __init__(self, param: ParamScheme[Any], parent: Union[QWidget, None] = None) -> None:
+    def __init__(self, param: ParamScheme[Any], parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.setMaximum(10_000_000)
         self.__param = param
@@ -87,7 +86,7 @@ class EnumParamWidget(QComboBox):
     param_changed = pyqtSignal(int)
 
     def __init__(
-        self, param: ParamScheme[Any], scheme: UnidriverScheme, parent: Union[QWidget, None] = None
+        self, param: ParamScheme[Any], scheme: UnidriverScheme, parent: Optional[QWidget] = None
     ) -> None:
         super().__init__(parent)
         self.__param = param
@@ -120,7 +119,7 @@ class BuilderWidget(QWidget):
         builder_scheme: BuilderScheme,
         unidriver_scheme: UnidriverScheme,
         device_builder: UnidriverDeviceBuilder,
-        parent: Union[QWidget, None] = None,
+        parent: Optional[QWidget] = None,
     ) -> None:
         super().__init__(parent)
         self.ui = builder_widget.Ui_BuilderWidget()
@@ -128,7 +127,7 @@ class BuilderWidget(QWidget):
         self.__builder_scheme = builder_scheme
         self.__unidriver_scheme = unidriver_scheme
         self.__device_builder = device_builder
-        self.__handle: Union[int, None] = None
+        self.__handle: Optional[int] = None
         self.__blank_params = set(self.__builder_scheme.params)
         for param_id in self.__builder_scheme.params:
             param = self.__unidriver_scheme.param(param_id)
@@ -151,8 +150,10 @@ class BuilderWidget(QWidget):
             self.__handle = self.__device_builder.make_builder(builder_id=self.__builder_scheme.id)
         param = self.__unidriver_scheme.param(param_id)
         self.__device_builder.set_param(self.__handle, param.id, param.type, value)
-        with suppress(KeyError):
+        try:  # noqa: SIM105
             self.__blank_params.remove(param.id)
+        except KeyError:
+            pass
         self.ui.apply_btn.setEnabled(len(self.__blank_params) == 0)
 
     def __apply(self) -> None:
@@ -186,7 +187,7 @@ class GroupWidget(QWidget):
         group_scheme: GroupScheme,
         unidriver_scheme: UnidriverScheme,
         device_builder: UnidriverDeviceBuilder,
-        parent: Union[QWidget, None] = None,
+        parent: Optional[QWidget] = None,
     ) -> None:
         super().__init__(parent)
         self.ui = group_widget.Ui_group_widget()
@@ -233,7 +234,7 @@ class SchemeWidget(QWidget):
         self,
         unidriver_scheme: UnidriverScheme,
         device_builder: UnidriverDeviceBuilder,
-        parent: Union[QWidget, None] = None,
+        parent: Optional[QWidget] = None,
     ) -> None:
         super().__init__(parent)
         self.ui = scheme_widget.Ui_scheme_widget()
@@ -271,13 +272,13 @@ class DeviceIOWidget(QWidget):
     VALUE_COL_INDEX = 0
     COMBO_COL_INDEX = 1
 
-    def __init__(self, dev_io: UnidriverIO, parent: Union[QWidget, None] = None) -> None:
+    def __init__(self, dev_io: UnidriverIO, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.ui = device_io_widget.Ui_DeviceIOWidget()
         self.ui.setupUi(self)  # type: ignore
         self.__dev_io = dev_io
-        self.__dev_handle: Union[int, None] = None
-        self.__var_repo: Union[NetVarRepo, None] = None
+        self.__dev_handle: Optional[int] = None
+        self.__var_repo: Optional[NetVarRepo] = None
 
         self.__timer = QTimer()
         self.__timer.timeout.connect(self.__tick)

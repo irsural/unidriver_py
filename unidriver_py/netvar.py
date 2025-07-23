@@ -198,7 +198,7 @@ class BufferedNetVar(NetVar[T]):
         self.__buffer = value
         self.__timer.start()
 
-    def type(self) -> NetVarType:  # type: ignore[type-arg]
+    def type(self) -> NetVarType[T]:
         return self.__simple_net_var.type()
 
     def index(self) -> NetVarIndex:
