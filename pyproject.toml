@@ -98,6 +98,6 @@ local_partial_types = true
 strict_bytes = true
 
 [tool.cibuildwheel]
-before-build = "pip install build"
+before-build = "pip install build setuptools wheel"
 build = "cp37-manylinux_x86_64"
 manylinux-x86_64-image = "quay.io/pypa/manylinux2010_x86_64:latest"
