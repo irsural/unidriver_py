@@ -1,0 +1,27 @@
+name: build wheel
+
+on: push
+
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
+          ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.7"
+          architecture: "x64"
+
+      - name: Build wheels
+        uses: pypa/cibuildwheel@v3.0.1
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@v3
+        with:
+          path: ./wheelhouse/*.whl

@@ -96,3 +96,6 @@ show_column_numbers = true
 warn_unreachable = true
 local_partial_types = true
 strict_bytes = true
+
+[tool.cibuildwheel]
+manylinux-x86_64-image = "quay.io/pypa/manylinux2010_x86_64:latest"
