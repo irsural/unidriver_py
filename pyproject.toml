@@ -40,6 +40,8 @@ qt = [
 "Homepage" = "https://okr.irsural.ru/git/okr/unidriver_py"
 "Bug Tracker" = "https://okr.irsural.ru/git/okr/unidriver_py/issues"
 
+[tool.setuptools.package-data]
+unidriver_py = ["py.typed"]
 
 [tool.ruff]
 target-version = "py37"
