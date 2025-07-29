@@ -1,5 +1,6 @@
 import struct
 from abc import ABCMeta, abstractmethod
+from dataclasses import dataclass
 from enum import Enum, IntEnum
 from typing import Any, Dict, Generic, Iterator, List, NamedTuple, Type, TypeVar, Union
 
@@ -33,7 +34,8 @@ class NetVarModes(IntEnum):
 T = TypeVar('T', int, float, bool)
 
 
-class NetVarType(Generic[T], NamedTuple):
+@dataclass(frozen=True)
+class NetVarType(Generic[T]):
     name: str
     size: int
     pytype_fabric: Type[T]
@@ -97,7 +99,7 @@ class NetVar(Generic[T], metaclass=ABCMeta):
         pass
 
     @abstractmethod
-    def type(self) -> 'NetVarType[T]':
+    def type(self) -> NetVarType[T]:
         pass
 
     @abstractmethod
@@ -123,7 +125,7 @@ class SimpleNetVar(NetVar[T], Generic[T]):
         unidriver: UnidriverIO,
         name: str,
         device_handle: int,
-        type_: 'NetVarType[T]',
+        type_: NetVarType[T],
         index: NetVarIndex,
         mode: NetVarModes,
     ) -> None:
@@ -163,7 +165,7 @@ class SimpleNetVar(NetVar[T], Generic[T]):
             _bytes = struct.pack(self.__type.format, value)
             self.__unidriver.write_bytes(self.__device_handle, self.__index.byte_index, _bytes)
 
-    def type(self) -> 'NetVarType[T]':
+    def type(self) -> NetVarType[T]:
         return self.__type
 
     def index(self) -> NetVarIndex:
@@ -198,7 +200,7 @@ class BufferedNetVar(NetVar[T]):
         self.__buffer = value
         self.__timer.start()
 
-    def type(self) -> 'NetVarType[T]':
+    def type(self) -> NetVarType[T]:
         return self.__simple_net_var.type()
 
     def index(self) -> NetVarIndex:
@@ -240,7 +242,7 @@ class NetVarFabric:
 
 
 def calc_next_netvar_index(
-    type_: 'NetVarType[T]', last_var: Union['NetVar[T]', None] = None
+    type_: NetVarType[T], last_var: Union['NetVar[T]', None] = None
 ) -> NetVarIndex:
     if last_var is None:
         return NetVarIndex(byte_index=0, bit_index=0 if type_.ctype == NetVarCTypes.BIT else None)
