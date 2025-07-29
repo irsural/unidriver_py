@@ -12,6 +12,12 @@ jobs:
           ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
           ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.7"
+          architecture: "x64"
+
       - name: Build wheel
         run: |
           source .venv/bin/activate && uv pip install . --group build
