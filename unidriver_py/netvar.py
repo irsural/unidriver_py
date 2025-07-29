@@ -43,7 +43,7 @@ class NetVarType(Generic[T]):
     format: str
 
 
-_NetVarTypes = Union['NetVarType[int]', 'NetVarType[float]', 'NetVarType[bool]']
+_NetVarTypes = Union[NetVarType[int], NetVarType[float], NetVarType[bool]]
 _types: Dict[NetVarCTypes, _NetVarTypes] = {
     NetVarCTypes.U8: NetVarType(
         name='u8', size=8, pytype_fabric=int, ctype=NetVarCTypes.U8, format='B'
