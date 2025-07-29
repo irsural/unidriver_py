@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools", "setuptools-scm", "build", "wheel"]
+requires = ["setuptools", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
@@ -29,7 +29,13 @@ dependencies = [
 dev = [
     "ruff~=0.11.5",
     "mypy~=1.4.1",
-    "mypy-extensions~=1.0.0"
+    "mypy-extensions~=1.0.0",
+]
+
+build = [
+    "build~=1.1.1",
+    "auditwheel~=5.4.0",
+    "patchelf~=0.17.2.4",
 ]
 
 [project.optional-dependencies]
@@ -99,7 +105,3 @@ show_column_numbers = true
 warn_unreachable = true
 local_partial_types = true
 strict_bytes = true
-
-[tool.cibuildwheel]
-build = "cp37-manylinux_x86_64"
-manylinux-x86_64-image = "quay.io/pypa/manylinux_2_24_x86_64:latest"

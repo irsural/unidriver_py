@@ -12,10 +12,11 @@ jobs:
           ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
           ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
 
-      - name: Build wheels
-        uses: pypa/cibuildwheel@v2.23.3
-        env:
-          CIBW_BUILD_VERBOSITY: 1
+      - name: Build wheel
+        run: |
+          source .venv/bin/activate && uv pip install . --group build
+          python -m build --wheel
+          auditwheel repair dist/*.whl --plat manylinux_2_17_x86_64
 
       - name: Upload wheel
         uses: actions/upload-artifact@v3
