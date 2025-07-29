@@ -25,4 +25,4 @@ format:
 
 build-manylinux:
 	uv run python -m build --wheel
-	auditwheel repair dist/*.whl --plat manylinux_2_17_x86_64
+	uv run auditwheel repair dist/*.whl --plat manylinux_2_17_x86_64
