@@ -242,7 +242,7 @@ class NetVarFabric:
 
 
 def calc_next_netvar_index(
-    type_: NetVarType[T], last_var: Union['NetVar[T]', None] = None
+    type_: NetVarType[T], last_var: Union[NetVar[T], None] = None
 ) -> NetVarIndex:
     if last_var is None:
         return NetVarIndex(byte_index=0, bit_index=0 if type_.ctype == NetVarCTypes.BIT else None)
