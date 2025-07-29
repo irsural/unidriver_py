@@ -1,21 +1,23 @@
 import ctypes
+import platform
 from copy import deepcopy
-from enum import IntEnum
+from enum import Enum, IntEnum
 from itertools import chain
 from pathlib import Path
-import platform
 from typing import Any, Dict, Generic, Iterable, List, Optional, TypeVar, Union
 
 from pydantic import BaseModel, TypeAdapter
 
 
+class ParamTypes(str, Enum):
+    INT32 = 'int32'
+    DOUBLE = 'double'
+    STRING = 'string'
+    COUNTER = 'counter'
+    ENUM = 'enum'
 
-class ParamTypes(IntEnum):
-    INT32 = 1
-    DOUBLE = 2
-    STRING = 3
-    COUNTER = 4
-    ENUM = 5
+    def __str__(self) -> str:
+        return self.value
 
 
 T = TypeVar('T')
@@ -60,7 +62,8 @@ class UnidriverDLLWrapper:
         if sys == 'Windows':
             return 'libunidriver.dll'
         else:
-            raise NotImplementedError(f'Платформа "{sys}" не поддерживается.')
+            msg = f'Платформа "{sys}" не поддерживается.'
+            raise NotImplementedError(msg)
 
     @classmethod
     def dll_path(cls) -> Path:
@@ -343,8 +346,11 @@ class UnidriverDeviceBuilder:
         return builder_handle
 
     def set_param(
-        self, builder_handle: int, param_id: int,
-        param_type: ParamTypes, value: Union[int, float, str]
+        self,
+        builder_handle: int,
+        param_id: int,
+        param_type: ParamTypes,
+        value: Union[int, float, str],
     ) -> None:
         if param_type == ParamTypes.INT32:
             assert isinstance(value, int)
@@ -356,8 +362,8 @@ class UnidriverDeviceBuilder:
             assert isinstance(value, str)
             buf_val = ctypes.create_string_buffer(value.encode('utf-8'))
             result = self.__dll.builder_set_param_u8str(
-                    builder_handle, param_id, buf_val, len(buf_val)
-                )
+                builder_handle, param_id, buf_val, len(buf_val)
+            )
         elif param_type == ParamTypes.COUNTER:
             assert isinstance(value, int), f'value={value} type={type(value)}'
             result = self.__dll.builder_set_param_counter(builder_handle, param_id, value)

@@ -11,7 +11,12 @@ sys.path.append(SRC_FOLDER.as_posix())
 import traceback
 from distutils.sysconfig import get_python_lib
 
-from irspy.qt.ui_to_py import compile_ts, convert_resources, convert_ui, create_translate
+from irspy.qt.ui_to_py import (  # type: ignore[import]
+    compile_ts,
+    convert_resources,
+    convert_ui,
+    create_translate,
+)
 from PyQt5.QtWidgets import QApplication
 
 from unidriver_py.unidriver import (
@@ -25,7 +30,7 @@ convert_resources(f'{get_python_lib()}/irspy/qt/resources', f'{GUI_FOLDER}/ui/re
 convert_ui(f'{GUI_FOLDER}/ui/', f'{GUI_FOLDER}/ui/py', resources_path='examples.gui.ui.resources')
 create_translate(f'{GUI_FOLDER}/', f'{GUI_FOLDER}/ui/translations/en.ts', True)
 compile_ts(f'{GUI_FOLDER}/ui/translations', f'{GUI_FOLDER}/ui/translations')
-from gui.widgets import MainWidget
+from examples.gui.widgets import MainWidget
 
 
 def excepthook(exc_type, exc_value, exc_tb) -> None:  # type: ignore
