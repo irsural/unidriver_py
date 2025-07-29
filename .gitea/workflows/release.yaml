@@ -1,6 +1,9 @@
-name: build wheel
+name: Release
 
-on: push
+on:
+  push:
+    tags:
+      - "*"
 
 env:
   UV_COMMAND: uv sync --group build --cache-dir /opt/toolhostedcache/uv-cache --link-mode symlink --no-python-downloads
@@ -26,7 +29,8 @@ jobs:
           source .venv/bin/activate && python -m build --wheel
           auditwheel repair dist/*.whl --plat manylinux_2_17_x86_64
 
-      - name: Upload wheel
-        uses: actions/upload-artifact@v3
+      - name: Release
+        uses: https://github.com/akkuman/gitea-release-action@v1
         with:
-          path: ./wheelhouse/*.whl
+          files: |-
+            wheelhouse/*.whl
