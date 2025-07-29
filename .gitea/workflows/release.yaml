@@ -21,7 +21,7 @@ jobs:
           ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v4
         with:
           python-version: "3.7"
           architecture: "x64"
