@@ -34,6 +34,8 @@ jobs:
 
       - name: Release
         uses: https://github.com/akkuman/gitea-release-action@v1
+        env:
+          NODE_OPTIONS: '--experimental-fetch'
         with:
           files: |-
             wheelhouse/*.whl
