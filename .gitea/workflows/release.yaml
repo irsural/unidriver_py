@@ -10,10 +10,7 @@ env:
 
 jobs:
   release:
-    strategy:
-      matrix:
-        os: [ ubuntu-22.04, astra-1.7.2 ]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v3
         with:
@@ -34,8 +31,6 @@ jobs:
 
       - name: Release
         uses: https://github.com/akkuman/gitea-release-action@v1
-        env:
-          NODE_OPTIONS: '--experimental-fetch'
         with:
           files: |-
             wheelhouse/*.whl
