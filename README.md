@@ -1,3 +1,3 @@
 # unidriver_py
-Обертка над unidriver для python.<br>
-**libunidriver.so** собран на Ubuntu 24.04.2 LTS
+Обертка над unidriver для python.  
+**unidriver_py/libunidriver.so** собран на Astra Linux 1.7.2
