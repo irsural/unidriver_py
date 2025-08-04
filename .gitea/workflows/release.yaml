@@ -27,7 +27,7 @@ jobs:
         run: $UV_COMMAND
 
       - name: Build wheel
-        run: make build-manylinux
+        run: uv run make build-manylinux
 
       - name: Release
         uses: https://github.com/akkuman/gitea-release-action@v1

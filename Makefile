@@ -24,5 +24,5 @@ format:
 	$(ruff) format
 
 build-manylinux:
-	uv run python -m build --wheel
-	uv run auditwheel repair dist/*.whl --plat manylinux_2_17_x86_64
+	$(PYTHON) -m build --wheel
+	auditwheel repair dist/*.whl --plat manylinux_2_17_x86_64
