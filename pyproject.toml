@@ -17,8 +17,8 @@ classifiers = [
 ]
 
 dependencies = [
-    "pydantic==2.5.3",
-    "python-dotenv==0.21.1",
+    "pydantic>=2.5.3",
+    "python-dotenv>=0.21.1",
     "irspy @ git+https://github.com/irsural/irspy.git@96",
 ]
 
@@ -31,9 +31,9 @@ dev = [
 
 [project.optional-dependencies]
 qt = [
-    "PyQt5==5.15.9",
-    "PyQt5-tools==5.15.9.3.3",
-    "PyQt5-stubs==5.15.6.0",
+    "PyQt5>=5.15.9",
+    "PyQt5-tools>=5.15.9.3.3",
+    "PyQt5-stubs>=5.15.6.0",
 ]
 
 [project.urls]
