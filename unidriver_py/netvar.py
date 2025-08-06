@@ -228,7 +228,7 @@ class NetVarFabric:
         type_code_: NetVarCTypes,
         index: Union[NetVarIndex, None, int] = None,
         mode: NetVarModes = NetVarModes.RW,
-    ) -> Union[SimpleNetVar[int], SimpleNetVar[float], SimpleNetVar[bool]]:
+    ) -> SimpleNetVar[T]:
         type_: _NetVarTypes = _types[type_code_]
         if index is None:
             index = calc_next_netvar_index(type_, self.__last_var)
