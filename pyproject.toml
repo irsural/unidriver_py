@@ -22,7 +22,7 @@ classifiers = [
 dependencies = [
     "pydantic==2.5.3",
     "python-dotenv==0.21.1",
-    "irspy @ git+https://github.com/irsural/irspy.git@96",
+    "irspy @ git+https://github.com/irsural/irspy.git@97",
 ]
 
 [dependency-groups]
