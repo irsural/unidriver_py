@@ -2,7 +2,7 @@ import struct
 from abc import ABCMeta, abstractmethod
 from dataclasses import dataclass
 from enum import Enum, IntEnum
-from typing import Any, Dict, Generic, Iterator, List, NamedTuple, Type, TypeVar, Union
+from typing import Any, Dict, Generic, Iterator, List, NamedTuple, Type, TypeVar, Union, cast
 
 from irspy.utils import Timer  # type: ignore[import]
 
@@ -228,13 +228,14 @@ class NetVarFabric:
         type_code_: NetVarCTypes,
         index: Union[NetVarIndex, None, int] = None,
         mode: NetVarModes = NetVarModes.RW,
-    ) -> Union[SimpleNetVar[int], SimpleNetVar[float], SimpleNetVar[bool]]:
-        type_: _NetVarTypes = _types[type_code_]
+    ) -> SimpleNetVar[T]:
+        type_ = cast(NetVarType[T], _types[type_code_])
         if index is None:
             index = calc_next_netvar_index(type_, self.__last_var)
         elif isinstance(index, int):
             index = NetVarIndex(index)
-        net_var: SimpleNetVar[Any] = SimpleNetVar(
+
+        net_var: SimpleNetVar[T] = SimpleNetVar(
             self.__unidriver, name, self.__device_handle, type_, index, mode
         )
         self.__last_var = net_var
