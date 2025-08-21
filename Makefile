@@ -22,7 +22,3 @@ lint:
 format:
 	$(ruff) check --fix || true
 	$(ruff) format
-
-build-manylinux:
-	$(PYTHON) -m build --wheel
-	auditwheel repair dist/*.whl --plat manylinux_2_24_x86_64
