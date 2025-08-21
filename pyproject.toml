@@ -48,7 +48,8 @@ qt = [
 "Bug Tracker" = "https://okr.irsural.ru/git/okr/unidriver_py/issues"
 
 [tool.setuptools.package-data]
-unidriver_py = ["py.typed"]
+unidriver_py = ["py.typed", "libunidriver.so", "libunidriver.dll"]
+
 
 [tool.ruff]
 target-version = "py37"
