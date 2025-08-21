@@ -9,7 +9,7 @@ env:
   UV_COMMAND: uv sync --group build --cache-dir /opt/toolhostedcache/uv-cache --link-mode symlink --no-python-downloads
 
 jobs:
-  release:
+  release-cp37-cp39-cp311:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -20,14 +20,43 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version-file: '.python-version'
+          python-version-file: ".python-version"
           architecture: "x64"
 
       - name: Install dependencies
         run: $UV_COMMAND
 
       - name: Build wheel
-        run: uv run cibuildwheel --output-dir wheelhouse
+        run: uv run cibuildwheel --build "cp37-* cp39-* cp311-*" --output-dir wheelhouse
+
+      - name: Release
+        uses: https://github.com/akkuman/gitea-release-action@v1
+        with:
+          files: |-
+            wheelhouse/*.whl
+
+  release-cp312:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
+          ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.3"
+          architecture: "x64"
+
+      - name: Install dependencies
+        run: $UV_COMMAND
+
+      - name: Update cibuildwheel
+        run: uv pip install --upgrade cibuildwheel
+
+      - name: Build wheel
+        run: uv run cibuildwheel --build "cp312-*" --output-dir wheelhouse
 
       - name: Release
         uses: https://github.com/akkuman/gitea-release-action@v1
