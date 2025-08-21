@@ -56,7 +56,7 @@ jobs:
         run: uv pip install --upgrade cibuildwheel
 
       - name: Build wheel
-        run: CIBW_BUILD="cp312-*" uv run cibuildwheel --output-dir wheelhouse
+        run: CIBW_BUILD="cp312-*" uv run --python 3.12.3 cibuildwheel --output-dir wheelhouse
 
       - name: Release
         uses: https://github.com/akkuman/gitea-release-action@v1
