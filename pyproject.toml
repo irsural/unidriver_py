@@ -109,6 +109,5 @@ warn_unreachable = true
 local_partial_types = true
 
 [tool.cibuildwheel]
-build = ["cp37-*", "cp39-*", "cp311-*", "cp312-*"]
 archs = ["x86_64"]
 skip = "*-musllinux*"
