@@ -24,7 +24,7 @@ jobs:
           architecture: "x64"
 
       - name: Install dependencies
-        run: $UV_COMMAND
+        run: $UV_COMMAND --python 3.12.3
 
       - name: Build wheel
         run: uv run cibuildwheel --build "cp37-* cp39-* cp311-*" --output-dir wheelhouse
