@@ -7,7 +7,7 @@ packages = ["unidriver_py"]
 
 [project]
 name = "unidriver_py"
-version = "2"
+dynamic = ["version"]
 authors = [
   { name="irs ural"},
 ]
@@ -109,5 +109,9 @@ warn_unreachable = true
 local_partial_types = true
 
 [tool.cibuildwheel]
+build = ["cp37-*"]
 archs = ["x86_64"]
 skip = "*-musllinux*"
+
+[tool.setuptools.dynamic]
+version = { attr = "unidriver_py.__version__" }
