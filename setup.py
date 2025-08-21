@@ -10,7 +10,6 @@ class BinaryDistribution(Distribution):
 setup(
     name='unidriver_py',
     packages=find_packages(),
-    package_data={'unidriver_py': ['libunidriver.so', 'libunidriver.dll', 'py.typed']},
     include_package_data=True,
     zip_safe=False,
     distclass=BinaryDistribution,
