@@ -11,15 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-
           ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
           ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
-
-      - uses: https://okr.irsural.ru/actions/add-ssh-keys@v1.1
-        with:
-            ssh-key: |
-              ${{ secrets.ACTIONS_PRIVATE_KEY_UNIDRIVER_PY }}
-            ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -38,15 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-
           ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
           ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
-
-      - uses: https://okr.irsural.ru/actions/add-ssh-keys@v1.1
-        with:
-            ssh-key: |
-              ${{ secrets.ACTIONS_PRIVATE_KEY_UNIDRIVER_PY }}
-            ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
