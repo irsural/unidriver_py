@@ -26,7 +26,7 @@ jobs:
         uses: ./.gitea/actions/release-downloader
         with:
           release-tag: "v1.0"
-          file-name: "libunidriver.so"
+          file-name: "libunidriver_manylinux2014_x86_64.so"
           out-directory: "./unidriver_py"
           repository: "okr/unidriver"
           token: ${{ secrets.ACTIONS_TOKEN_UNIDRIVER }}
