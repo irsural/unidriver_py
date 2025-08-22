@@ -29,6 +29,7 @@ jobs:
           file-name: "libunidriver.so"
           out-directory: "./unidriver_py"
           repository: "okr/unidriver"
+          token: ${{ secrets.ACTIONS_TOKEN_UNIDRIVER }}
 
       - name: Set up Python
         uses: actions/setup-python@v5

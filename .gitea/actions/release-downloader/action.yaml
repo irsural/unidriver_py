@@ -22,7 +22,7 @@ inputs:
   token:
     description: 'Токен'
     required: false
-    default: ${{ secrets.GITHUB_TOKEN }}
+    default: ${{ secrets.GITEA_TOKEN }}
 
 runs:
   using: "composite"
