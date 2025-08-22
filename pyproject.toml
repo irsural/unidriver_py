@@ -2,9 +2,6 @@
 requires = ["setuptools", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-packages = ["unidriver_py"]
-
 [project]
 name = "unidriver_py"
 dynamic = ["version"]
@@ -47,9 +44,14 @@ qt = [
 "Homepage" = "https://okr.irsural.ru/git/okr/unidriver_py"
 "Bug Tracker" = "https://okr.irsural.ru/git/okr/unidriver_py/issues"
 
+[tool.setuptools]
+packages = ["unidriver_py"]
+
 [tool.setuptools.package-data]
 unidriver_py = ["py.typed", "libunidriver.so", "libunidriver.dll"]
 
+[tool.setuptools.dynamic]
+version = { attr = "unidriver_py.__version__" }
 
 [tool.ruff]
 target-version = "py37"
@@ -109,9 +111,5 @@ warn_unreachable = true
 local_partial_types = true
 
 [tool.cibuildwheel]
-build = ["cp37-*"]
 archs = ["x86_64"]
 skip = "*-musllinux*"
-
-[tool.setuptools.dynamic]
-version = { attr = "unidriver_py.__version__" }
