@@ -19,7 +19,7 @@ jobs:
       - name: Download libunidriver.so
         uses: ./.gitea/actions/release-downloader
         with:
-          release-tag: "v2.0"
+          release-tag: "v1.0"
           file-name: "libunidriver.so"
           out-directory: "./unidriver_py"
           repository: "okr/unidriver"
