@@ -20,9 +20,9 @@ inputs:
     description: 'Репозиторий (владелец/репозиторий)'
     required: true
   token:
-    description: 'Токен GITEA/GITHUB'
+    description: 'Токен'
     required: false
-    default: ${{ secrets.GITEA_TOKEN }}
+    default: ${{ secrets.GITHUB_TOKEN }}
 
 runs:
   using: "composite"
