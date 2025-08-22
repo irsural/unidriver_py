@@ -17,7 +17,7 @@ jobs:
           ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
 
       - name: Download libunidriver.so
-        uses: ./.gitea/actions/release_downloader
+        uses: ./.gitea/actions/release-downloader
         with:
           release-tag: "v2.0"
           file-name: "libunidriver.so"
