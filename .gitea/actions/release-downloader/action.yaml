@@ -20,9 +20,8 @@ inputs:
     description: 'Репозиторий (владелец/репозиторий)'
     required: true
   token:
-    description: 'Токен'
-    required: false
-    default: ${{ secrets.GITEA_TOKEN }}
+    description: 'Токен, предоставляющий доступ к учётной записи с помощью Gitea/GitHub API'
+    required: true
 
 runs:
   using: "composite"
@@ -85,10 +84,10 @@ runs:
                 "$ASSET_DOWNLOAD_URL"
 
               if [ $? -eq 0 ]; then
-                echo "✓ Успешно загружен: $TARGET_DIR/$ASSET_NAME"
+                echo "Успешно загружен: $TARGET_DIR/$ASSET_NAME"
                 DOWNLOADED_COUNT=$((DOWNLOADED_COUNT+1))
               else
-                echo "✗ Ошибка загрузки: $ASSET_NAME"
+                echo "Ошибка загрузки: $ASSET_NAME"
               fi
               break
             fi
@@ -102,6 +101,6 @@ runs:
         else
           echo "Успешно загружено: $DOWNLOADED_COUNT файлов"
           echo "Содержимое папки $TARGET_DIR:"
-          ls -la "$TARGET_DIR/"
+          ls "$TARGET_DIR/"
         fi
       shell: bash
