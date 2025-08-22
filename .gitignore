@@ -3,8 +3,7 @@
 .ruff_cache
 .idea
 .git
-unidriver_py/__pycache__
+__pycache__
 unidriver_py.egg-info
-examples/gui/ui
-examples/__pycache__
-examples/gui/__pycache__
+examples/gui/ui/py
+examples/gui/ui/resources
