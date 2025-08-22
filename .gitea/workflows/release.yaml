@@ -24,13 +24,14 @@ jobs:
           ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
 
       - name: Download libunidriver.so
-        uses: ./.gitea/actions/release-downloader
+        uses: robinraju/release-downloader@v1
         with:
-          release-tag: "v1.0"
-          file-name: "libunidriver_manylinux2014_x86_64.so"
-          out-directory: "./unidriver_py"
-          repository: "okr/unidriver"
+          repository: 'okr/unidriver'
+          tag: 'v1.0'
+          fileName: 'libunidriver_manylinux2014_x86_64.so'
+          out-file-path: './unidriver_py/'
           token: ${{ secrets.ACTIONS_TOKEN_UNIDRIVER }}
+          github-api-url: 'https://okr.irsural.ru/git/api/v1'
 
       - name: Rename lib
         run: |
