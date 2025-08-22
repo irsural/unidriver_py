@@ -1,137 +1,107 @@
-name: Download Release Files
+name: Release downloader
 
-on:
-  workflow_dispatch:
-    inputs:
-      release-tag:
-        description: 'Тег релиза (например: v1.0.0)'
-        required: true
-        type: string
-      file-name:
-        description: 'Паттерны файлов через запятую (например: *.zip,*.tar.gz,app*)'
-        required: false
-        default: "*"
-        type: string
-      out-directory:
-        description: 'Папка для сохранения файлов (например: downloads/release)'
-        required: false
-        default: "./"
-        type: string
-      api-url:
-        description: 'URL API Gitea/GitHub'
-        required: false
-        default: 'https://okr.irsural.ru/git/'
-        type: string
-      repository:
-        description: 'Репозиторий (владелец/репозиторий)'
-        required: true
-        type: string
-      token:
-        description: 'Токен GITEA/GITHUB'
-        required: false
-        type: string
-        default: ''
+inputs:
+  release-tag:
+    description: 'Тег релиза (например: v1.0.0)'
+    required: true
+  file-name:
+    description: 'Паттерны файлов через запятую (например: *.zip,*.tar.gz,app*)'
+    required: false
+    default: "*"
+  out-directory:
+    description: 'Папка для сохранения файлов (например: downloads/release)'
+    required: false
+    default: "./"
+  api-url:
+    description: 'URL API Gitea/GitHub'
+    required: false
+    default: 'https://okr.irsural.ru/git/'
+  repository:
+    description: 'Репозиторий (владелец/репозиторий)'
+    required: true
+  token:
+    description: 'Токен GITEA/GITHUB'
+    required: false
+    default: ${{ secrets.GITEA_TOKEN }}
 
-env:
-  TOKEN: ${{ secrets.GITEA_TOKEN || github.event.inputs.gitea-token }}
-
-jobs:
-  download-release-files:
-    runs-on: ubuntu-22.04
-
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-      with:
-        ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
-        ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
-
+runs:
+  using: "composite"
+  steps:
     - name: Create target directory
       run: |
+        TARGET_DIR="${{ inputs.out-directory }}"
         if [ -d "$TARGET_DIR" ]; then
           echo "Папка уже существует: $TARGET_DIR"
         else
           mkdir -p "$TARGET_DIR"
           echo "Создана новая папка: $TARGET_DIR"
         fi
+      shell: bash
 
     - name: Download release files
       run: |
-        # Параметры
-        RELEASE_TAG="${{ github.event.inputs.release-tag }}"
-        FILE_PATTERNS="${{ github.event.inputs.file-name }}"
-        TARGET_DIR="${{ github.event.inputs.out-directory }}"
-        GITEA_URL="${{ github.event.inputs.api-url }}"
-        REPOSITORY="${{ github.event.inputs.repository }}"
-        
-        
-        # Получение информации о релизе
+        RELEASE_TAG="${{ inputs.release-tag }}"
+        FILE_PATTERNS="${{ inputs.file-name }}"
+        TARGET_DIR="${{ inputs.out-directory }}"
+        GITEA_URL="${{ inputs.api-url }}"
+        REPOSITORY="${{ inputs.repository }}"
+        TOKEN="${{ inputs.token }}"
+
         echo "Получение информации о релизе $RELEASE_TAG..."
         RELEASE_INFO=$(curl -s -H "Authorization: token $TOKEN" \
           "$GITEA_URL/api/v1/repos/$REPOSITORY/releases/tags/$RELEASE_TAG")
-        
+
         if [ $? -ne 0 ] || [ -z "$RELEASE_INFO" ]; then
           echo "Ошибка: Не удалось получить информацию о релизе"
           exit 1
         fi
-        
-        # Извлечение ID релиза
+
         RELEASE_ID=$(echo "$RELEASE_INFO" | jq -r '.id')
         if [ "$RELEASE_ID" == "null" ]; then
           echo "Ошибка: Релиз с тегом $RELEASE_TAG не найден"
           exit 1
         fi
-        
-        # Получение списка ассетов релиза
+
         echo "Получение списка файлов релиза..."
         ASSETS=$(curl -s -H "Authorization: token $TOKEN" \
           "$GITEA_URL/api/v1/repos/$REPOSITORY/releases/$RELEASE_ID/assets")
-        
-        # Разделение паттернов файлов
+
         IFS=',' read -ra PATTERN_ARRAY <<< "$FILE_PATTERNS"
-        
-        # Поиск и загрузка файлов по паттернам
+
         DOWNLOADED_COUNT=0
         for asset in $(echo "$ASSETS" | jq -r '.[] | @base64'); do
           _jq() {
             echo ${asset} | base64 --decode | jq -r ${1}
           }
-          
+
           ASSET_NAME=$(_jq '.name')
-          ASSET_URL=$(_jq '.url')
           ASSET_DOWNLOAD_URL=$(_jq '.browser_download_url')
-          
-          # Проверка совпадения с любым из паттернов
+
           for pattern in "${PATTERN_ARRAY[@]}"; do
             if [[ $ASSET_NAME == $pattern ]]; then
               echo "Найден файл: $ASSET_NAME (совпадает с паттерном: $pattern)"
-              echo "Загрузка в папку: $TARGET_DIR/$ASSET_NAME..."
-              
-              # Загрузка файла в указанную папку
               curl -s -L -H "Authorization: token $TOKEN" \
                 -o "$TARGET_DIR/$ASSET_NAME" \
                 "$ASSET_DOWNLOAD_URL"
-                
+
               if [ $? -eq 0 ]; then
                 echo "✓ Успешно загружен: $TARGET_DIR/$ASSET_NAME"
                 DOWNLOADED_COUNT=$((DOWNLOADED_COUNT+1))
               else
                 echo "✗ Ошибка загрузки: $ASSET_NAME"
               fi
-              
               break
             fi
           done
         done
-        
-        # Проверка результатов
+
         if [ $DOWNLOADED_COUNT -eq 0 ]; then
-          echo "Предупреждение: Не найдено файлов, соответствующих паттернам: $FILE_PATTERNS"
-          echo "Доступные файлы в релизе:"
+          echo "Предупреждение: Не найдено файлов по паттерну: $FILE_PATTERNS"
+          echo "Доступные файлы:"
           echo "$ASSETS" | jq -r '.[].name'
         else
-          echo "Успешно загружено файлов: $DOWNLOADED_COUNT"
-          echo "Файлы сохранены в папке: $TARGET_DIR"
-          echo "Содержимое папки:"
+          echo "Успешно загружено: $DOWNLOADED_COUNT файлов"
+          echo "Содержимое папки $TARGET_DIR:"
           ls -la "$TARGET_DIR/"
         fi
+      shell: bash
