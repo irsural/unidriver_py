@@ -1,8 +1,9 @@
 name: Release
 
-on: push
-#    tags:
-#      - "v[0-9]+.[0-9]+"
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+"
 
 env:
   UV_COMMAND: uv sync --group build --cache-dir /opt/toolhostedcache/uv-cache --link-mode symlink --no-python-downloads
@@ -31,6 +32,10 @@ jobs:
           repository: "okr/unidriver"
           token: ${{ secrets.ACTIONS_TOKEN_UNIDRIVER }}
 
+      - name: Rename lib
+        run: |
+          mv ./unidriver_py/libunidriver_manylinux2014_x86_64.so ./unidriver_py/libunidriver.so
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -43,37 +48,50 @@ jobs:
       - name: Build wheel
         run: CIBW_BUILD="cp37-* cp39-* cp311-*" uv run cibuildwheel --output-dir wheelhouse
 
-#      - name: Release
-#        uses: https://github.com/akkuman/gitea-release-action@v1
-#        with:
-#          files: |-
-#            wheelhouse/*.whl
+      - name: Release
+        uses: https://github.com/akkuman/gitea-release-action@v1
+        with:
+          files: |-
+            wheelhouse/*.whl
 
-#  release-cp312:
-#    runs-on: ubuntu-22.04
-#    steps:
-#      - uses: actions/checkout@v4
-#        with:
-#          ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
-#          ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
-#
-#      - name: Set up Python
-#        uses: actions/setup-python@v5
-#        with:
-#          python-version: "3.12.3"
-#          architecture: "x64"
-#
-#      - name: Install dependencies
-#        run: $UV_COMMAND --python 3.12.3
-#
-#      - name: Update cibuildwheel
-#        run: uv pip install --upgrade cibuildwheel
-#
-#      - name: Build wheel
-#        run: CIBW_BUILD="cp312-*" uv run --python 3.12.3 cibuildwheel --output-dir wheelhouse
-#
-#      - name: Release
-#        uses: https://github.com/akkuman/gitea-release-action@v1
-#        with:
-#          files: |-
-#            wheelhouse/*.whl
+  release-cp312:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
+          ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
+
+      - name: Download libunidriver.so
+        uses: ./.gitea/actions/release-downloader
+        with:
+          release-tag: "v1.0"
+          file-name: "libunidriver_manylinux2014_x86_64.so"
+          out-directory: "./unidriver_py"
+          repository: "okr/unidriver"
+          token: ${{ secrets.ACTIONS_TOKEN_UNIDRIVER }}
+
+      - name: Rename lib
+        run: |
+          mv ./unidriver_py/libunidriver_manylinux2014_x86_64.so ./unidriver_py/libunidriver.so
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.3"
+          architecture: "x64"
+
+      - name: Install dependencies
+        run: $UV_COMMAND --python 3.12.3
+
+      - name: Update cibuildwheel
+        run: uv pip install --upgrade cibuildwheel
+
+      - name: Build wheel
+        run: CIBW_BUILD="cp312-*" uv run --python 3.12.3 cibuildwheel --output-dir wheelhouse
+
+      - name: Release
+        uses: https://github.com/akkuman/gitea-release-action@v1
+        with:
+          files: |-
+            wheelhouse/*.whl
