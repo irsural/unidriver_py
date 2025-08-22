@@ -11,6 +11,8 @@ env:
 jobs:
   release-cp37-cp39-cp311:
     runs-on: ubuntu-22.04
+    env:
+      CIBW_BUILD: "cp37-* cp39-* cp311-*"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +43,7 @@ jobs:
         run: $UV_COMMAND
 
       - name: Build wheel
-        run: CIBW_BUILD="cp37-* cp39-* cp311-*" uv run cibuildwheel --output-dir wheelhouse
+        run: uv run make build-wheel
 
       - name: Release
         uses: https://github.com/akkuman/gitea-release-action@v1
@@ -51,6 +53,8 @@ jobs:
 
   release-cp312:
     runs-on: ubuntu-22.04
+    env:
+      CIBW_BUILD: "cp312-*"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,7 +87,7 @@ jobs:
         run: uv pip install --upgrade cibuildwheel
 
       - name: Build wheel
-        run: CIBW_BUILD="cp312-*" uv run --python 3.12.3 cibuildwheel --output-dir wheelhouse
+        run: uv run --python 3.12.3 make build-wheel
 
       - name: Release
         uses: https://github.com/akkuman/gitea-release-action@v1
