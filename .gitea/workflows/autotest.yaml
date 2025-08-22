@@ -3,7 +3,7 @@ name: Проверки
 on: push
 
 env:
-  UV_COMMAND: uv sync --dev --cache-dir /opt/toolhostedcache/uv-cache --link-mode symlink --no-python-downloads
+  UV_COMMAND: uv sync --dev --cache-dir /opt/hostedtoolcache/uv-cache --link-mode symlink --no-python-downloads
 
 jobs:
   type-check:
