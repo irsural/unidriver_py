@@ -1,0 +1,20 @@
+inputs:
+  group:
+    description: "Группа зависимостей из pyproject.toml, которую нужно синхронизировать"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version-file: '.python-version'
+
+    - name: Uv sync
+      run: >-
+        uv sync
+        $(echo '${{ inputs.group }}' | xargs -I{} echo '--group {}')
+        --cache-dir /opt/hostedtoolcache/uv-cache
+        --link-mode symlink
+        --no-python-downloads

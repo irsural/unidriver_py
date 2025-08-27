@@ -15,13 +15,9 @@ jobs:
           ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: ./.gitea/actions/sync-uv
         with:
-          python-version-file: '.python-version'
-          architecture: "x64"
-
-      - name: Install dependencies
-        run: $UV_COMMAND
+          group: dev
 
       - name: Run mypy
         run: uv run make analyze
@@ -35,13 +31,9 @@ jobs:
           ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: ./.gitea/actions/sync-uv
         with:
-          python-version-file: ".python-version"
-          architecture: "x64"
-
-      - name: Install dependencies
-        run: $UV_COMMAND
+          group: dev
 
       - name: Run ruff
         run: uv run make lint

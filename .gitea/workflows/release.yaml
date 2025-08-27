@@ -5,9 +5,6 @@ on:
     tags:
       - "v[0-9]+.[0-9]+"
 
-env:
-  UV_COMMAND: uv sync --group build --cache-dir /opt/hostedtoolcache/uv-cache --link-mode symlink --no-python-downloads
-
 jobs:
   release-cp37-cp39-cp311:
     runs-on: ubuntu-22.04
@@ -19,27 +16,10 @@ jobs:
           ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
           ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
 
-      - name: Download libunidriver.so
-        uses: ./.gitea/actions/release-downloader
-        with:
-          release-tag: "v1.0"
-          file-name: "libunidriver_manylinux2014_x86_64.so"
-          out-directory: "./unidriver_py"
-          repository: "okr/unidriver"
-          token: ${{ secrets.ACTIONS_TOKEN_UNIDRIVER }}
-
-      - name: Rename lib
-        run: |
-          mv ./unidriver_py/libunidriver_manylinux2014_x86_64.so ./unidriver_py/libunidriver.so
-
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: ./.gitea/actions/sync-uv
         with:
-          python-version-file: ".python-version"
-          architecture: "x64"
-
-      - name: Install dependencies
-        run: $UV_COMMAND
+          group: dev
 
       - name: Build wheel
         run: uv run make build-wheel
@@ -60,33 +40,18 @@ jobs:
           ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
           ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
 
-      - name: Download libunidriver.so
-        uses: ./.gitea/actions/release-downloader
-        with:
-          release-tag: "v1.0"
-          file-name: "libunidriver_manylinux2014_x86_64.so"
-          out-directory: "./unidriver_py"
-          repository: "okr/unidriver"
-          token: ${{ secrets.ACTIONS_TOKEN_UNIDRIVER }}
-
-      - name: Rename lib
-        run: |
-          mv ./unidriver_py/libunidriver_manylinux2014_x86_64.so ./unidriver_py/libunidriver.so
-
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: ./.gitea/actions/sync-uv
+        env:
+          UV_PYTHON: 3.12
         with:
-          python-version: "3.12.3"
-          architecture: "x64"
-
-      - name: Install dependencies
-        run: $UV_COMMAND --python 3.12.3
+          group: dev
 
       - name: Update cibuildwheel
         run: uv pip install --upgrade cibuildwheel
 
       - name: Build wheel
-        run: uv run --python 3.12.3 make build-wheel
+        run: uv run make build-wheel
 
       - name: Release
         uses: https://github.com/akkuman/gitea-release-action@v1
