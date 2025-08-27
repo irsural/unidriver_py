@@ -58,7 +58,7 @@ class UnidriverDLLWrapper:
     def dll_name() -> str:
         sys = platform.system()
         if sys == 'Linux':
-            return 'libunidriver.so'
+            return 'libunidriver_manylinux2014_x86_64-v1.0.so'
         if sys == 'Windows':
             return 'libunidriver.dll'
         else:
@@ -67,7 +67,7 @@ class UnidriverDLLWrapper:
 
     @classmethod
     def dll_path(cls) -> Path:
-        return Path(__file__).parent.resolve() / cls.dll_name()
+        return Path(__file__).parent.resolve() / 'lib' / cls.dll_name()
 
     @property
     def dll(self) -> ctypes.CDLL:
