@@ -23,3 +23,5 @@ format:
 	$(ruff) check --fix || true
 	$(ruff) format
 
+build-wheel:
+	$(PYTHON) -m cibuildwheel --output-dir wheelhouse

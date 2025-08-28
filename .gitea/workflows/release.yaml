@@ -1,0 +1,62 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+"
+
+jobs:
+  release-cp37-cp39-cp311:
+    runs-on: ubuntu-24.04
+    env:
+      CIBW_BUILD: "cp37-* cp39-* cp311-*"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
+          ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
+
+      - name: Set up Python
+        uses: ./.gitea/actions/sync-uv
+        with:
+          group: build
+
+      - name: Build wheel
+        run: uv run make build-wheel
+
+      - name: Release
+        uses: https://github.com/akkuman/gitea-release-action@v1
+        with:
+          files: |-
+            wheelhouse/*.whl
+
+  release-cp312:
+    runs-on: ubuntu-24.04
+    env:
+      CIBW_BUILD: "cp312-*"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.ACTIONS_PRIVATE_KEY_SELF }}
+          ssh-known-hosts: ${{ secrets.ACTIONS_RUNNER_OKR_KNOWN_HOSTS }}
+
+      - name: Set up Python
+        uses: ./.gitea/actions/sync-uv
+        env:
+          UV_PYTHON: 3.12
+        with:
+          group: build
+
+      - name: Update cibuildwheel
+        run: uv pip install --upgrade cibuildwheel
+
+      - name: Build wheel
+        run: uv run make build-wheel
+        env:
+          UV_PYTHON: 3.12
+
+      - name: Release
+        uses: https://github.com/akkuman/gitea-release-action@v1
+        with:
+          files: |-
+            wheelhouse/*.whl

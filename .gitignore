@@ -1,0 +1,9 @@
+.venv
+.mypy_cache
+.ruff_cache
+.idea
+.git
+__pycache__
+unidriver_py.egg-info
+examples/gui/ui/py
+examples/gui/ui/resources
