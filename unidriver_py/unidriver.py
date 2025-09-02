@@ -13,7 +13,7 @@ class ParamTypes(str, Enum):
     INT32 = 'int32'
     DOUBLE = 'double'
     STRING = 'string'
-    COUNTER = 'counter'
+    MILLISECOND = 'millisecond'
     ENUM = 'enum'
 
     def __str__(self) -> str:
@@ -58,9 +58,9 @@ class UnidriverDLLWrapper:
     def dll_name() -> str:
         sys = platform.system()
         if sys == 'Linux':
-            return 'libunidriver_manylinux2014_x86_64-v1.0.so'
+            return 'libunidriver_manylinux2014_x86_64-v1.1.so'
         if sys == 'Windows':
-            return 'libunidriver.dll'
+            return 'libunidriver-v1.1.dll'
         else:
             msg = f'Платформа "{sys}" не поддерживается.'
             raise NotImplementedError(msg)
@@ -80,7 +80,7 @@ class UnidriverDLLWrapper:
         res_t = ctypes.c_int32
         param_t = ctypes.c_size_t
         enum_t = ctypes.c_int32
-        counter_t = ctypes.c_int64
+        millisecond_t = ctypes.c_uint32
 
         dll.get_scheme.restype = res_t
         dll.get_scheme.argtypes = [ctypes.c_char_p, ctypes.c_size_t]
@@ -114,8 +114,8 @@ class UnidriverDLLWrapper:
         dll.builder_set_param_enum.restype = res_t
         dll.builder_set_param_enum.argtypes = [handle_t, param_t, ctypes.c_int32]
 
-        dll.builder_set_param_counter.restype = res_t
-        dll.builder_set_param_counter.argtypes = [handle_t, param_t, ctypes.c_int64]
+        dll.builder_set_param_millisecond.restype = res_t
+        dll.builder_set_param_millisecond.argtypes = [handle_t, param_t, ctypes.c_uint32]
 
         dll.tick_all.restype = res_t
 
@@ -141,14 +141,14 @@ class UnidriverDLLWrapper:
         dll.release.argtypes = [handle_t]
 
         dll.create_udp_client_hardflow.restype = res_t
-        dll.create_udp_client_hardflow.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+        dll.create_udp_client_hardflow.argtypes = [ctypes.c_char_p, ctypes.c_int32]
 
         dll.create_tcp_client_hardflow.restype = res_t
-        dll.create_tcp_client_hardflow.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+        dll.create_tcp_client_hardflow.argtypes = [ctypes.c_char_p, ctypes.c_int32]
         dll.create_udp_server_hardflow.restype = res_t
-        dll.create_udp_server_hardflow.argtypes = [ctypes.c_char_p]
+        dll.create_udp_server_hardflow.argtypes = [ctypes.c_int32]
         dll.create_tcp_server_hardflow.restype = res_t
-        dll.create_tcp_server_hardflow.argtypes = [ctypes.c_char_p]
+        dll.create_tcp_server_hardflow.argtypes = [ctypes.c_int32]
 
         if platform.system() == 'Windows':
             dll.create_ni_usb_gpib_hardflow.restype = res_t
@@ -181,7 +181,7 @@ class UnidriverDLLWrapper:
             ctypes.c_size_t,
             ctypes.c_size_t,
             ctypes.c_size_t,
-            counter_t,
+            millisecond_t,
         ]
         dll.create_modbus_server.restype = res_t
         dll.create_modbus_server.argtypes = [
@@ -190,14 +190,10 @@ class UnidriverDLLWrapper:
             ctypes.c_size_t,
             ctypes.c_size_t,
             ctypes.c_size_t,
-            counter_t,
+            millisecond_t,
         ]
         dll.create_mxnet_client.restype = res_t
-        dll.create_mxnet_client.argtypes = [handle_t, counter_t, counter_t]
-        dll.create_mxnet_server.restype = res_t
-        dll.create_mxnet_server.argtypes = [handle_t, ctypes.c_size_t]
-        dll.create_mxnet_client.restype = res_t
-        dll.create_mxnet_client.argtypes = [handle_t, counter_t, counter_t]
+        dll.create_mxnet_client.argtypes = [handle_t, millisecond_t, millisecond_t]
         dll.create_mxnet_server.restype = res_t
         dll.create_mxnet_server.argtypes = [handle_t, ctypes.c_size_t]
 
@@ -280,7 +276,7 @@ class UnidriverDeviceFabric:
     def create_modbus_udp_client(
         self,
         ip: str,
-        port: str,
+        port: int,
         refresh_mode: RefreshModes = RefreshModes.AUTO,
         discr_inputs_size_byte: int = 8,
         coils_size_byte: int = 8,
@@ -289,7 +285,7 @@ class UnidriverDeviceFabric:
         update_time: int = 200,
     ) -> int:
         ip_buf = ctypes.create_string_buffer(ip.encode('utf-8'))
-        port_buf = ctypes.create_string_buffer(port.encode('utf-8'))
+        port_buf = ctypes.c_int32(port)
         flow_handle = UnidriverError.raise_if_error(
             self.__dll.create_udp_client_hardflow(ip_buf, port_buf)
         )
@@ -307,10 +303,10 @@ class UnidriverDeviceFabric:
         return device_handle
 
     def create_mxnet_udp_client(
-        self, ip: str, port: str, update_time: int, disconnect_time: int
+        self, ip: str, port: int, update_time: int, disconnect_time: int
     ) -> int:
         ip_buf = ctypes.create_string_buffer(ip.encode('utf-8'))
-        port_buf = ctypes.create_string_buffer(port.encode('utf-8'))
+        port_buf = ctypes.c_int32(port)
         flow_handle = UnidriverError.raise_if_error(
             self.__dll.create_udp_client_hardflow(ip_buf, port_buf)
         )
@@ -364,9 +360,9 @@ class UnidriverDeviceBuilder:
             result = self.__dll.builder_set_param_u8str(
                 builder_handle, param_id, buf_val, len(buf_val)
             )
-        elif param_type == ParamTypes.COUNTER:
+        elif param_type == ParamTypes.MILLISECOND:
             assert isinstance(value, int), f'value={value} type={type(value)}'
-            result = self.__dll.builder_set_param_counter(builder_handle, param_id, value)
+            result = self.__dll.builder_set_param_millisecond(builder_handle, param_id, value)
         else:
             assert param_type == ParamTypes.ENUM, f'Тип параметра "{param_type.value}" не обработан'
             assert isinstance(value, int)
