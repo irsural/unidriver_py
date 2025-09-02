@@ -33,7 +33,7 @@ def builder_main() -> None:
     print(param, scheme.string(param.name), type(param.default))
     builder_handle = dev_builder.make_builder(group_scheme_index=0, builder_scheme_index=0)
     dev_builder.set_param(builder_handle, 0, ParamTypes.STRING, '192.168.0.81')
-    dev_builder.set_param(builder_handle, 1, ParamTypes.STRING, '5006')
+    dev_builder.set_param(builder_handle, 1, ParamTypes.INT32, 5006)
     dev_builder.set_param(builder_handle, 7, ParamTypes.INT32, 32)
     device_handle = dev_builder.apply(builder_handle)
     io = UnidriverIO(unidriver_dll)
@@ -49,13 +49,13 @@ def netvar_main() -> None:
     dev_fabric = UnidriverDeviceFabric(unidriver_dll)
     dev = dev_fabric.create_modbus_udp_client(
         '192.168.0.99',
-        '5006',
+        5006,
         discr_inputs_size_byte=0,
         coils_size_byte=0,
         hold_regs_reg=20,
         input_regs_reg=0,
     )
-    # dev = dev_fabric.create_mxnet_udp_client('192.168.0.99', '5006', 100, 10_000)
+    # dev = dev_fabric.create_mxnet_udp_client('192.168.0.99', 5006, 100, 10_000)
     var_fabric = NetVarFabric(unidriver_io, dev)
 
     var: NetVar[int] = BufferedNetVar(
