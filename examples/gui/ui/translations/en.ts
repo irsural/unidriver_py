@@ -4,12 +4,12 @@
 <context>
     <name>BuilderWidget</name>
     <message>
-        <location filename="../py/builder_widget.py" line="40"/>
+        <location filename="../py/builder_widget.py" line="42"/>
         <source>Form</source>
         <translation type="unfinished">Form</translation>
     </message>
     <message>
-        <location filename="../py/builder_widget.py" line="41"/>
+        <location filename="../py/builder_widget.py" line="43"/>
         <source>Создать</source>
         <translation type="unfinished">Create</translation>
     </message>
@@ -17,22 +17,22 @@
 <context>
     <name>DeviceIOWidget</name>
     <message>
-        <location filename="../py/device_io_widget.py" line="62"/>
+        <location filename="../py/device_io_widget.py" line="64"/>
         <source>Form</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../py/device_io_widget.py" line="63"/>
+        <location filename="../py/device_io_widget.py" line="65"/>
         <source>_</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../widgets.py" line="374"/>
+        <location filename="../../widgets.py" line="397"/>
         <source>ПОДКЛЮЧЕН</source>
         <translation type="unfinished">CONNECTED</translation>
     </message>
     <message>
-        <location filename="../../widgets.py" line="375"/>
+        <location filename="../../widgets.py" line="398"/>
         <source>НЕ ПОДКЛЮЧЕН</source>
         <translation type="unfinished">NOT CONNECTED</translation>
     </message>

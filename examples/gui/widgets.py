@@ -49,7 +49,7 @@ def make_param_widget(
     elif param.type == ParamTypes.ENUM:
         widget = EnumParamWidget(param, scheme, parent)
     else:
-        assert param.type == ParamTypes.COUNTER
+        assert param.type == ParamTypes.MILLISECOND
         widget = IntParamWidget(param, parent)
 
     widget.param_changed.connect(slot)
@@ -318,7 +318,7 @@ class DeviceIOWidget(QWidget):
         with open(f'{CURRENT_FOLDER}/vars.txt', 'w') as file:
             assert self.__var_repo is not None
             for var in self.__var_repo:
-                file.write(var.type.ctype)  # type: ignore[attr-defined]
+                file.write(var.type().ctype)
                 file.write('\n')
 
     def set_device_handle(self, device_handle: int) -> None:
