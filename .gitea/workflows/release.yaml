@@ -22,7 +22,7 @@ jobs:
           group: build
 
       - name: Build wheel
-        run: uv run make build-wheel
+        run: make build-wheel
 
       - name: Release
         uses: https://github.com/akkuman/gitea-release-action@v1
@@ -51,7 +51,7 @@ jobs:
         run: uv pip install --upgrade cibuildwheel
 
       - name: Build wheel
-        run: uv run make build-wheel
+        run: make build-wheel
         env:
           UV_PYTHON: 3.12
 

@@ -2,7 +2,7 @@ root := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 
 export PYTHONPATH=$(root)
 
-PYTHON := python3
+uv_run := uv run --no-python-downloads
 num_of_proc := $(shell nproc)
 src_dirname=unidriver_py
 src_dir := $(root)/$(src_dirname)
@@ -10,10 +10,10 @@ src_dir := $(root)/$(src_dirname)
 docs_root := $(root)/docs
 docs_build_folder := $(root)/build/docs
 
-ruff := $(PYTHON) -m ruff --config $(root)/pyproject.toml
+ruff := $(uv_run) -m ruff --config $(root)/pyproject.toml
 
 analyze:
-	$(PYTHON) -m mypy --config-file $(root)/pyproject.toml
+	$(uv_run) -m mypy --config-file $(root)/pyproject.toml
 
 lint:
 	$(ruff) check
@@ -24,4 +24,4 @@ format:
 	$(ruff) format
 
 build-wheel:
-	$(PYTHON) -m cibuildwheel --output-dir wheelhouse
+	$(uv_run) -m cibuildwheel --output-dir wheelhouse

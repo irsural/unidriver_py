@@ -1,9 +1,6 @@
-name: Проверки
+name: Tests
 
 on: push
-
-env:
-  UV_COMMAND: uv sync --dev --cache-dir /opt/hostedtoolcache/uv-cache --link-mode symlink --no-python-downloads
 
 jobs:
   type-check:
@@ -20,7 +17,7 @@ jobs:
           group: dev
 
       - name: Run mypy
-        run: uv run make analyze
+        run: make analyze
 
   lint:
     runs-on: ubuntu-22.04
@@ -36,4 +33,4 @@ jobs:
           group: dev
 
       - name: Run ruff
-        run: uv run make lint
+        run: make lint
